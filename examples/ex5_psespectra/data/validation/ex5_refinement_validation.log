@@ -1,0 +1,115 @@
+quadrature action relative error: 2.095e-15; C size=(4, 3)
+quadrature action relative error: 2.140e-15; C size=(24, 16)
+Test Summary:       | Pass  Total  Time
+VoltMat_Leg adapter |   10     10  1.1s
+Test Summary: | Pass  Total  Time
+adaptive QR   |   18     18  0.2s
+Test Summary:    | Pass  Total  Time
+operator Lanczos |   19     19  0.1s
+kernel diagnostics: (real_info = (nrow = 1, mcol = 1, row_tail = 0.0, col_tail = 0.0, scale = 2.220446049250313e-16, tol = 5.0e-15, converged = true, iterations = 1, adaptive_mode = :chebfun, ncut = 1, mcut = 1, row_plateau = true, col_plateau = true, row_safe = true, col_safe = true, nmax_warning_threshold = 128, mmax_warning_threshold = 128, exceeded_nmax = false, exceeded_mmax = false, maxiters = 3), imag_info = (nrow = 24, mcol = 16, row_tail = 7.886278308271032e-16, col_tail = 1.1237998096827577e-15, scale = 0.4236895368036123, tol = 5.0e-15, converged = true, iterations = 2, adaptive_mode = :chebfun, ncut = 24, mcut = 16, row_plateau = false, col_plateau = false, row_safe = true, col_safe = true, nmax_warning_threshold = 128, mmax_warning_threshold = 128, exceeded_nmax = false, exceeded_mmax = false, maxiters = 3), kernel_tol = 5.0e-15, plateau_tol = 5.0e-15, interpolation_n = 24, dropzeros_tol = 0.0)
+overlap 4.869e-18; reflection 1.015e-15; interpolation matrix deltas 6.691e-16 / 7.556e-16
+40x40 coefficient tail outside production block: 4.218e-15
+higher mode quadrature action absolute error 1.137e-15
+QR z=0.5 + 0.3im adj=false n=33 tail=4.027e-17 actual=6.379e-16 solution_error=5.305e-16
+QR z=0.5 + 0.3im adj=true n=32 tail=2.093e-16 actual=6.230e-16 solution_error=4.596e-16
+QR z=0.3 - 0.4im adj=false n=33 tail=7.298e-17 actual=6.302e-16 solution_error=5.322e-16
+QR z=0.3 - 0.4im adj=true n=33 tail=1.369e-16 actual=7.610e-16 solution_error=5.706e-16
+reference z=-0.6 - 0.6im pse=4.898310e-01 SVD128/256=4.898310e-01/4.898310e-01 rel=2.267e-16 indicator=4.533e-14 converged
+reference z=0.6 - 0.6im pse=4.898310e-01 SVD128/256=4.898310e-01/4.898310e-01 rel=2.267e-16 indicator=4.533e-14 converged
+reference z=0.3 - 0.3im pse=1.275564e-01 SVD128/256=1.275564e-01/1.275564e-01 rel=1.523e-15 indicator=1.741e-13 converged
+reference z=0.1 - 0.15im pse=6.960480e-03 SVD128/256=6.960480e-03/6.960480e-03 rel=9.969e-16 indicator=3.190e-12 converged
+reference z=0.03 - 0.08im pse=9.192899e-05 SVD128/256=9.192899e-05/9.192899e-05 rel=1.597e-13 indicator=2.415e-10 roundoff_limited
+reference z=0.01 - 0.02im pse=5.123738e-11 SVD128/256=5.123737e-11/5.123737e-11 rel=1.433e-07 indicator=4.334e-04 roundoff_limited
+reference z=0.2 + 0.2im pse=1.562016e-01 SVD128/256=1.562016e-01/1.562016e-01 rel=1.599e-15 indicator=1.422e-13 converged
+reference z=0.0 + 0.05im pse=2.888585e-02 SVD128/256=2.888585e-02/2.888585e-02 rel=4.804e-16 indicator=7.687e-13 converged
+reference z=0.0 - 0.1im pse=2.105018e-04 SVD128/256=2.105018e-04/2.105018e-04 rel=5.022e-15 indicator=1.055e-10 roundoff_limited
+reference z=0.0 - 0.02im pse=1.347280e-12 SVD128/256=1.347270e-12/1.347294e-12 rel=1.057e-05 indicator=1.648e-02 roundoff_limited
+Test Summary:                  | Pass  Total  Time
+Bessel accuracy and references |   66     66  2.9s
+128/192-bit operator difference: 1.326419917787039626007163972779424639682805293445760315611480743708471143551712e-30
+high precision physical-kernel sample error: 8.81620763116715630976552402916684258364e-39
+high precision physical-kernel sample error: 8.140479846384749183317543193966985003071e-32
+high precision physical-kernel sample error: 6.851337673167405949576819735681622543656e-32
+high precision physical-kernel sample error: 7.984797139462975261304662133229963341051e-31
+old abnormal z=-0.006112852664576803 - 0.01096989966555184im initial=roundoff_limited retry64=(3.1643692408663267e-16, :roundoff_limited, 2) final=(3.1642837592735125e-16, :converged) source=rescue128 upper_bound=3.1644555248058594e-16
+old abnormal z=-0.006112852664576803 - 0.007424749163879599im initial=roundoff_limited retry64=(7.992624742260586e-18, :roundoff_limited, 2) final=(NaN, :bounded_below_levels) source=sublevel_bound upper_bound=2.9992267690139406e-16
+old abnormal z=-0.006112852664576803 - 0.0038795986622073577im initial=roundoff_limited retry64=(9.339389950835284e-18, :roundoff_limited, 2) final=(NaN, :bounded_below_levels) source=sublevel_bound upper_bound=6.321349560954842e-16
+old abnormal z=0.006112852664576803 - 0.01096989966555184im initial=roundoff_limited retry64=(3.1645021430834333e-16, :roundoff_limited, 2) final=(3.1642837592735125e-16, :converged) source=rescue128 upper_bound=3.1644555248058594e-16
+old abnormal z=0.006112852664576803 - 0.007424749163879599im initial=roundoff_limited retry64=(8.540134999045481e-18, :roundoff_limited, 2) final=(NaN, :bounded_below_levels) source=sublevel_bound upper_bound=2.9992267690139406e-16
+old abnormal z=0.006112852664576803 - 0.0038795986622073577im initial=roundoff_limited retry64=(9.34967039127257e-18, :roundoff_limited, 2) final=(NaN, :bounded_below_levels) source=sublevel_bound upper_bound=6.321349560954842e-16
+old abnormal z=-0.0020376175548589342 - 0.01451505016722408im initial=roundoff_limited retry64=(1.2584679126264478e-15, :roundoff_limited, 2) final=(1.2590349628207885e-15, :converged) source=rescue128 upper_bound=1.2591118818387239e-15
+old abnormal z=-0.0020376175548589342 - 0.01096989966555184im initial=invalid_ritz_value retry64=(NaN, :invalid_ritz_value, 1) final=(5.093443378745901e-19, :converged) source=rescue128 upper_bound=5.093655311181406e-19
+old abnormal z=-0.0020376175548589342 - 0.007424749163879599im initial=roundoff_limited retry64=(2.3474947128311324e-18, :roundoff_limited, 2) final=(NaN, :precision_floor) source=sublevel_bound upper_bound=7.123835195010028e-25
+old abnormal z=-0.0020376175548589342 - 0.0038795986622073577im initial=roundoff_limited retry64=(6.2588728264230146e-18, :roundoff_limited, 2) final=(NaN, :bounded_below_levels) source=sublevel_bound upper_bound=6.087269217201365e-16
+old abnormal z=-0.0020376175548589342 - 0.00033444816053511704im initial=roundoff_limited retry64=(1.2170427310181441e-18, :roundoff_limited, 2) final=(NaN, :bounded_below_levels) source=sublevel_bound upper_bound=1.3068974003687637e-16
+old abnormal z=0.0020376175548589342 - 0.01451505016722408im initial=roundoff_limited retry64=(1.258468042420385e-15, :roundoff_limited, 2) final=(1.2590349628207885e-15, :converged) source=rescue128 upper_bound=1.2591118818387239e-15
+old abnormal z=0.0020376175548589342 - 0.01096989966555184im initial=invalid_ritz_value retry64=(NaN, :invalid_ritz_value, 1) final=(5.093443378745901e-19, :converged) source=rescue128 upper_bound=5.093655311181406e-19
+old abnormal z=0.0020376175548589342 - 0.007424749163879599im initial=roundoff_limited retry64=(2.3479739182887087e-18, :roundoff_limited, 2) final=(NaN, :precision_floor) source=sublevel_bound upper_bound=7.123835195010028e-25
+old abnormal z=0.0020376175548589342 - 0.0038795986622073577im initial=roundoff_limited retry64=(6.270170109571052e-18, :roundoff_limited, 2) final=(NaN, :bounded_below_levels) source=sublevel_bound upper_bound=6.087269217201365e-16
+old abnormal z=0.0020376175548589342 - 0.00033444816053511704im initial=roundoff_limited retry64=(1.217050810619649e-18, :roundoff_limited, 2) final=(NaN, :bounded_below_levels) source=sublevel_bound upper_bound=1.3068974003687637e-16
+contour 1e-12 z=0.0 - 0.01970966271249544im hp128=1.0000000000057602e-12 hp192=1.0000000000057602e-12 dense128/160=(1.0000000000057602e-12, 1.0000000000057602e-12) relative precision difference=9.085528500339749e-29 tightened/seed difference=5.3455294201536e-38
+contour 1e-13 z=0.0 - 0.017702637989553693im hp128=1.0000000000032746e-13 hp192=1.0000000000032746e-13 dense128/160=(1.0000000000032746e-13, 1.0000000000032746e-13) relative precision difference=2.7552776996232878e-27 tightened/seed difference=1.0022867662812913e-38
+contour 1e-14 z=0.0 - 0.016040742034459148im hp128=1.0000000000029615e-14 hp192=1.0000000000029615e-14 dense128/160=(1.0000000000029615e-14, 1.0000000000029615e-14) relative precision difference=1.7700436274534563e-26 tightened/seed difference=1.2528584578520064e-37
+contour 1e-14 z=0.004 - 0.015086873926082232im hp128=1.0000000000000407e-14 hp192=1.0000000000000407e-14 dense128/160=(1.0000000000000407e-14, 1.0000000000000407e-14) relative precision difference=4.4075500192057447e-26 tightened/seed difference=4.1761948595188854e-39
+Test Summary:                       | Pass  Total     Time
+precision rescue and local contours |   56     56  5m39.6s
+
+
+Error-source controls and further 128/192-bit comparisons:
+Controlled diagnostic only: BigFloat QR on the ORIGINAL Float64 matrix; NOT a high precision operator reference.
+z=-0.0 - 0.02im Float64/default=1.34727984854873000e-12 Float64/tight=1.34727984854873000e-12 stored-Float64-matrix/192-bit-QR N128=1.34726359483339073e-12 N160=1.34726359483339073e-12 fully rebuilt reference=1.34725242353075631e-12
+assembly perturbation relative effect=8.291915e-06; default QR/Lanczos relative effect=1.206424e-05; controlled N difference=-4.302e-58
+z=-0.0 - 0.016im Float64/default=9.42011307683839792e-15 Float64/tight=9.42011307683839792e-15 stored-Float64-matrix/192-bit-QR N128=9.40878644463186075e-15 N160=9.40878644463186075e-15 fully rebuilt reference=9.39921756384026340e-15
+assembly perturbation relative effect=1.018051e-03; default QR/Lanczos relative effect=1.203836e-03; controlled N difference=-2.406e-58
+z=0.0 - 0.02im Float64=1.34727984854873e-12 retry=1.34727984854873e-12 retry status=roundoff_limited steps=2 HP128=1.3472524235307563e-12 HP192=1.3472524235307563e-12 rel=4.688576877062169e-28
+z=0.0 - 0.016im Float64=9.420113076838398e-15 retry=9.420113076838398e-15 retry status=roundoff_limited steps=2 HP128=9.399217563840263e-15 HP192=9.399217563840263e-15 rel=5.431926265633206e-26
+z=0.006 - 0.01im Float64=5.731830360462989e-17 retry=5.731830360462989e-17 retry status=roundoff_limited steps=2 HP128=6.284534515752055e-17 HP192=6.284534515752055e-17 rel=1.5222958991568075e-23
+z=0.0020376175548589342 - 0.01096989966555184im Float64=NaN retry=NaN retry status=invalid_ritz_value steps=1 HP128=5.093443378745901e-19 HP192=5.093443378745901e-19 rel=8.210160867798643e-22
+
+
+CSV/provenance audit
+pseudospectrum shape (320, 300) extent (-0.4, 0.4, -0.5, 0.2)
+initial statuses {'converged': 95896, 'invariant_subspace': 22, 'roundoff_limited': 76, 'invalid_ritz_value': 6} plot sources {'float64': 95924, 'rescue128': 56, 'sublevel_bound': 20}
+initial abnormal outcomes {'rescue128': 20, 'sublevel_bound': 20}
+valid numerical samples excluded for unresolved spatial geometry 0
+maximum final recorded dof/steps 227 9
+local shape (101, 100) extent (-0.031347962382445145, 0.031347962382445145, -0.04857859531772575, 0.009364548494983277)
+initial statuses {'converged': 8430, 'invariant_subspace': 366, 'roundoff_limited': 1221, 'invalid_ritz_value': 82, 'spectral_point': 1} plot sources {'float64': 8914, 'rescue128': 862, 'sublevel_bound': 323, 'spectral_point': 1}
+initial abnormal outcomes {'rescue128': 325, 'sublevel_bound': 323}
+valid numerical samples excluded for unresolved spatial geometry 23
+maximum final recorded dof/steps 556 7
+CSV dimensions, ordering, raw fields and plotting provenance checks passed.
+
+
+Production plotting-mask and CSV-writer tests
+quick production mask reproduced: 15 numerical values excluded from plot only
+full production mask reproduced: 23 numerical values excluded from plot only
+Test Summary:                                  | Pass  Total  Time
+replayed plotting masks equal production masks |    4      4  0.7s
+Test Summary:                                         | Pass  Total  Time
+CSV writer preserves values and resolution provenance |    4      4  0.3s
+
+
+MATLAB contour geometry checks
+Identical production mask verified; resolved-arc comparison below y=-0.00526755852843
+level 1e-12 fine/coarse components after respective geometry masks: 1/1
+  fine vertices 125 endpoints (-0.00376175549,-0.000276346703) (0.00376175549,-0.000276346703)
+  resolved-arc symmetric polyline distance 2.70533960054e-05
+level 1e-13 fine/coarse components after respective geometry masks: 1/1
+  fine vertices 111 endpoints (-0.00376175549,-0.000397004154) (0.00376175549,-0.000397004154)
+  resolved-arc symmetric polyline distance 3.20437355537e-05
+level 1e-14 fine/coarse components after respective geometry masks: 1/1
+  fine vertices 97 endpoints (-0.00376175549,-0.000517661606) (0.00376175549,-0.000517661606)
+  resolved-arc symmetric polyline distance 3.52513431979e-05
+Contour continuity and resolved-arc coarse/fine checks passed; cusp closure remains unsupported.
+
+
+Final MATLAB export and fixed-layout checks
+Figure saved to:
+  D:\Projects\VoltOpt\examples\ex5_psespectra\figures\ex5_pseudospectrum.pdf
+  D:\Projects\VoltOpt\examples\ex5_psespectra\figures\ex5_pseudospectrum.png
+Final MATLAB domain/canvas/shared-inner-rectangle/colourbar-gap checks passed.
+Canvas cm: 14.9378193777 10.9440621611; visible box width 10.2314444041 cm; colourbar gap 0.6 cm
+
+
+Final rendered artifacts inspected: Julia PDF 720x480 pt; MATLAB PDF 423x310 pt. Main arcs natural and continuous, no grid seams or unstable isolated cusp fragments. Unsupported cusp remains open; no interpolation or synthetic closure. Core src/tools/Project/Manifest unchanged.

@@ -1,0 +1,60 @@
+operator: original V on unweighted L2([-1,1]) / operator_scale
+operator_scale: 1.0
+grid: 320 x 300
+calculation and plot region: ((-0.4, 0.4), (-0.5, 0.2))
+kernel coefficient counts: (24, 16)
+kernel diagnostics: (real_info = (nrow = 1, mcol = 1, row_tail = 0.0, col_tail = 0.0, scale = 2.220446049250313e-16, tol = 5.0e-15, converged = true, iterations = 1, adaptive_mode = :chebfun, ncut = 1, mcut = 1, row_plateau = true, col_plateau = true, row_safe = true, col_safe = true, nmax_warning_threshold = 128, mmax_warning_threshold = 128, exceeded_nmax = false, exceeded_mmax = false, maxiters = 3), imag_info = (nrow = 24, mcol = 16, row_tail = 7.886278308271032e-16, col_tail = 1.1237998096827577e-15, scale = 0.4236895368036123, tol = 5.0e-15, converged = true, iterations = 2, adaptive_mode = :chebfun, ncut = 24, mcut = 16, row_plateau = false, col_plateau = false, row_safe = true, col_safe = true, nmax_warning_threshold = 128, mmax_warning_threshold = 128, exceeded_nmax = false, exceeded_mmax = false, maxiters = 3), kernel_tol = 5.0e-15, plateau_tol = 5.0e-15, interpolation_n = 24, dropzeros_tol = 0.0)
+bandwidths: (24, 24)
+matrix capacity: 1024; VoltMat_Leg constructions: 4
+options: PseOptions(20, 10, 0.001, 2.220446049250313e-16, 100.0, true, 1, 0, true)
+assembly seconds: 0.4488012
+grid seconds: 95.7699643
+plot seconds: 21.7922903
+max active coefficient count: 217
+max Lanczos steps: 9
+max restart cycles: 0
+max QR tail residual v/w: (2.2204238300063383e-16, 2.2204286665504964e-16)
+plot_valid points: 95960
+roundoff_indicator >= 1: 34
+NaN pse: 6; infinite pse: 0
+status converged: 95896
+status invalid_ritz_value: 6
+status invariant_subspace: 22
+status roundoff_limited: 76
+local grid: (101, 100)
+local region: ((-0.031347962382445145, 0.031347962382445145), (-0.04857859531772575, 0.009364548494983277))
+local spacing: (0.0006269592476489047, 0.00058528428093646)
+initial abnormal main/local: (40, 648)
+rescue candidates main/local: (76, 1185)
+rescue recovered point values: 918
+initial abnormal main -> recovered/bounded/unclassified: (20, 20, 0)
+initial abnormal local -> recovered/bounded/unclassified: (325, 323, 0)
+deep interior classified by upper bounds (rho unresolved): 343
+unclassified unresolved points: 0
+final unresolved rho values (excluding known z=0): 343
+final numerical plot samples main/local: (95980, 9753)
+plot interpolation points: 0
+valid numerical samples excluded only for unresolved cusp geometry: 23
+refinement/rescue seconds: 2139.917000055313
+level 1e-12 lower-axis fine/coarse/HP root: (-0.019713132134393355, -0.01972379832021545, -0.01970966271249544) fine-root error 3.4694218979149094e-6 fine-coarse change 1.0666185822093277e-5
+level 1e-13 lower-axis fine/coarse/HP root: (-0.01770592556934968, -0.01771930513675362, -0.017702637989553693) fine-root error 3.2875797959866504e-6 fine-coarse change 1.3379567403940668e-5
+level 1e-14 lower-axis fine/coarse/HP root: (-0.016045489354944296, -0.016053471244353596, -0.016040742034459148) fine-root error 4.7473204851482265e-6 fine-coarse change 7.981889409300336e-6
+local reflected-pair max relative difference: 0.0
+excluded contour-active cells touching unresolved/spectral points: 10
+unsupported contour-cell extent: ((-0.0031347962382445144, 0.0031347962382445144), (-0.0005852842809364548, 0.0005852842809364548))
+No grid seam: entire levels -14:-7 use local grid; -6:-1 use main grid.
+1e-14: precision verified at representative points by 128/192-bit rebuilds and independent dense QR; spatial accuracy remains limited by local cell size, especially the microscopic cusp at zero.
+Sublevel bounds and the exact spectral point remain masked; no finite log sentinel, smoothing, or contour cap is inserted.
+total seconds (assembly + grids + rescue + plotting): 2261.2249999046326
+Requested contours: 10^-14,...,10^-1. Original Float64 fields/status remain unchanged; plotting uses separately labelled fields.
+Roundoff indicator is a scale estimate, not an error certificate; see README and validation references.
+
+Plot-only resolution mask removes grid-unstable isolated fragments in the unresolved cusp; all initial/final numerical fields and plot_source remain unchanged.
+Final plot-only re-export seconds: 0.5481375
+
+Final visual/geometry audit: resolved low-level arcs show no obvious distortion, isolated fragments, or grid seams. The unsupported origin cusp is deliberately left open; complete contour closure is not certified.
+1e-12/1e-13/1e-14 each retain one resolved contour component after the respective grid's resolution mask.
+Resolved-arc coarse/fine symmetric distances (Im(z)<=-0.00526755852843): 2.70533960054e-5, 3.20437355537e-5, 3.52513431979e-5.
+Final checks: 169 numerical assertions + 8 plotting-mask/CSV-writer assertions passed; CSV and MATLAB geometry/layout checks passed.
+Final PDF sizes unchanged: Julia 720x480 pt; MATLAB 423x310 pt. MATLAB shared InnerPosition/canvas unchanged; ex5 plot-box aspect reserves 0.6 cm colourbar gap.
+All original and final numerical values retained; 23 finite samples are additionally flagged plot_resolution_mask=1 solely for unresolved spatial geometry.

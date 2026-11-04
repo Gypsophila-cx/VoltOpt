@@ -9,6 +9,7 @@
 %
 % Input files:
 %   data/ex5_volterra_schur_besselj1_pseudospectrum.csv
+%   data/ex5_volterra_schur_besselj1_local.csv
 %
 % Output files:
 %   figures/ex5_pseudospectrum.pdf
@@ -42,10 +43,16 @@ y = unique(T.y, "sorted");
 nx = numel(x);
 ny = numel(y);
 
-Z = reshape(T.log10_pse, [ny, nx]).';
+Z = reshape(T.plot_log10_pse, [ny, nx]).';
 
 [X, Y] = meshgrid(x, y);
 Zplot = Z.';
+% Failed/unconverged and severe roundoff points retain their diagnostics in
+% the CSV, but cannot be used as validated contour values.
+if ismember('plot_field_valid', T.Properties.VariableNames)
+    valid = reshape(logical(T.plot_field_valid), [ny, nx]);
+    Zplot(~valid) = NaN;
+end
 
 levels = -14:1:-1;
 
@@ -53,8 +60,18 @@ fig = figure("Color", "w", "Units", "centimeters", ...
     "Position", [2, 2, paperStyle.FigureSize]);
 ax = axes(fig);
 
-contour(ax, X, Y, Zplot, levels, ...
+% Each entire level uses one grid, so there is no stitched-grid seam.
+contour(ax, X, Y, Zplot, -6:1:-1, ...
     "LineWidth", paperStyle.PlotLineWidth);
+localfile = fullfile(dataDir, 'ex5_volterra_schur_besselj1_local.csv');
+L = readtable(localfile);
+lx = unique(L.x, 'sorted');
+ly = unique(L.y, 'sorted');
+Zlocal = reshape(L.plot_log10_pse, [numel(ly), numel(lx)]);
+Zlocal(~reshape(logical(L.plot_field_valid),size(Zlocal))) = NaN;
+hold(ax, 'on');
+contour(ax, lx, ly, Zlocal, -14:1:-7, 'LineWidth', paperStyle.PlotLineWidth);
+hold(ax, 'off');
 
 colormap(turbo);
 
@@ -70,8 +87,10 @@ xlabel("$\mathrm{Re}(z)$", "Interpreter", "latex");
 ylabel("$\mathrm{Im}(z)$", "Interpreter", "latex");
 %title("Pseudospectrum", "Interpreter", "latex");
 
-axis(ax, 'equal');
-axis(ax, 'tight');
+% Preserve the shared canvas/inner rectangle; reserve the colourbar gap below.
+axis(ax, 'normal');
+xlim(ax, [-0.4, 0.4]);
+ylim(ax, [-0.5, 0.2]);
 box(ax, 'on');
 set(ax, "FontName", paperStyle.FontName, ...
     "FontSize", paperStyle.TickFontSize, ...
@@ -95,6 +114,13 @@ cb.Units = 'centimeters';
 cb.Position = fixedColorbarPosition;
 drawnow;
 ax.InnerPosition = paperStyle.AxesInnerPosition;
+
+% A normal aspect fills the standard inner rectangle, whose right edge nearly
+% meets this fixed-canvas colourbar. Reserve the shared colourbar gap through
+% the plot-box aspect, keeping the common canvas AND inner rectangle intact.
+inner = paperStyle.AxesInnerPosition;
+boxWidth = min(inner(3), 2*(cb.Position(1)-paperStyle.StandardColorbarGap-inner(1))-inner(3));
+pbaspect(ax, [boxWidth, inner(4), 1]);
 
 outpdf = fullfile(figDir, "ex5_pseudospectrum.pdf");
 outpng = fullfile(figDir, "ex5_pseudospectrum.png");

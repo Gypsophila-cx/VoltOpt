@@ -754,14 +754,26 @@ matlab -batch "run('examples/ex4_oscillatory/ex4_plot.m')"
 ### Ex5 Pseudospectra
 
 - Directory: `examples/ex5_psespectra/`
-- Julia script: `examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl`
+- Main Julia entry: `examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl`
 - MATLAB plot script: `examples/ex5_psespectra/ex5_plot.m`
 - Data directory: `examples/ex5_psespectra/data/`
 - Figures directory: `examples/ex5_psespectra/figures/`
-- The Julia script writes pseudospectrum CSV data to local `data/` and its
-  generated PDF/PNG figure to local `figures/`.
-- The MATLAB plot script reads the local CSV data and writes PDF/PNG figures
-  to local `figures/`.
+- Coefficient matrices use the existing `src/VoltMat/voltmat_leg.jl`
+  construction. Continuous pseudospectra use the Deng--Liu--Xu adaptive
+  QR--Lanczos method, with targeted high-precision rescue near the origin.
+  The historical `schur` entry filename is retained for compatibility.
+- The default domain is `[-0.4,0.4] x [-0.5,0.2]`, with a `320 x 300`
+  main grid and an automatically selected finer local grid.
+- Julia writes the main and local CSV files, numerical status fields, and a
+  summary to `data/`. Julia and MATLAB each export PDF/PNG files to `figures/`
+  using the same domain and their existing canvas sizes.
+
+The optional `--validate` flag runs numerical checks; `--quick` writes
+regenerable trial outputs under `data/quick/` and `figures/quick/`.
+Raw numerical values are kept separate from plotting masks. The lowest
+contours have high-precision reference checks, but closure of the unresolved
+origin cusp is not certified. See the [Ex5 README](examples/ex5_psespectra/README.md)
+for algorithm details, output fields, and numerical reliability limits.
 
 ```bash
 julia --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl
