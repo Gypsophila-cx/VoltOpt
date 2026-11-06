@@ -10,6 +10,7 @@
 % Input files:
 %   data/ex5_volterra_schur_besselj1_pseudospectrum.csv
 %   data/ex5_volterra_schur_besselj1_local.csv
+%   data/ex5_volterra_schur_besselj1_bands.csv
 %
 % Output files:
 %   figures/ex5_pseudospectrum.pdf
@@ -17,6 +18,7 @@
 %
 % Run:
 %   matlab -batch "run('examples/ex5_psespectra/ex5_plot.m')"
+%   Optional reference: setenv('VOLTOPT_EX5_MODE','reference') before run.
 
 clear; clc; close all;
 
@@ -25,6 +27,15 @@ addpath(fullfile(fileparts(fileparts(scriptDir)), 'tools'));
 paperStyle = voltopt_plot_style();
 dataDir = fullfile(scriptDir, 'data');
 figDir = fullfile(scriptDir, 'figures');
+referenceMode = strcmp(getenv('VOLTOPT_EX5_MODE'), 'reference');
+if referenceMode
+    referenceRoot = fullfile(scriptDir, 'reference');
+    dataDir = fullfile(referenceRoot, 'recomputed', 'data');
+    if ~isfile(fullfile(dataDir, 'ex5_volterra_schur_besselj1_pseudospectrum.csv'))
+        dataDir = fullfile(referenceRoot, 'data');
+    end
+    figDir = fullfile(referenceRoot, 'recomputed', 'figures');
+end
 
 if ~isfolder(figDir)
     mkdir(figDir);
@@ -35,26 +46,12 @@ if ~isfile(csvfile)
     error('Cannot find CSV file: %s', csvfile);
 end
 
-T = readtable(csvfile);
-
-x = unique(T.x, "sorted");
-y = unique(T.y, "sorted");
-
-nx = numel(x);
-ny = numel(y);
-
-Z = reshape(T.plot_log10_pse, [ny, nx]).';
-
+[x, y, Zplot] = read_ex5_grid(csvfile, referenceMode);
 [X, Y] = meshgrid(x, y);
-Zplot = Z.';
-% Failed/unconverged and severe roundoff points retain their diagnostics in
-% the CSV, but cannot be used as validated contour values.
-if ismember('plot_field_valid', T.Properties.VariableNames)
-    valid = reshape(logical(T.plot_field_valid), [ny, nx]);
-    Zplot(~valid) = NaN;
+levels = -13:1:-1;
+if referenceMode
+    levels = -14:1:-1;
 end
-
-levels = -14:1:-1;
 
 fig = figure("Color", "w", "Units", "centimeters", ...
     "Position", [2, 2, paperStyle.FigureSize]);
@@ -64,13 +61,16 @@ ax = axes(fig);
 contour(ax, X, Y, Zplot, -6:1:-1, ...
     "LineWidth", paperStyle.PlotLineWidth);
 localfile = fullfile(dataDir, 'ex5_volterra_schur_besselj1_local.csv');
-L = readtable(localfile);
-lx = unique(L.x, 'sorted');
-ly = unique(L.y, 'sorted');
-Zlocal = reshape(L.plot_log10_pse, [numel(ly), numel(lx)]);
-Zlocal(~reshape(logical(L.plot_field_valid),size(Zlocal))) = NaN;
+[lx, ly, Zlocal] = read_ex5_grid(localfile, referenceMode);
 hold(ax, 'on');
-contour(ax, lx, ly, Zlocal, -14:1:-7, 'LineWidth', paperStyle.PlotLineWidth);
+if referenceMode
+    contour(ax, lx, ly, Zlocal, -14:1:-7, 'LineWidth', paperStyle.PlotLineWidth);
+else
+    contour(ax, lx, ly, Zlocal, -11:1:-7, 'LineWidth', paperStyle.PlotLineWidth);
+    bandfile = fullfile(dataDir, 'ex5_volterra_schur_besselj1_bands.csv');
+    [bx, by, Zbands] = read_ex5_grid(bandfile, false);
+    contour(ax, bx, by, Zbands, -13:1:-12, 'LineWidth', paperStyle.PlotLineWidth);
+end
 hold(ax, 'off');
 
 colormap(turbo);
@@ -82,6 +82,7 @@ cb.Label.FontName = paperStyle.FontName;
 cb.Label.FontSize = paperStyle.LabelFontSize;
 
 clim([min(levels), max(levels)]);
+cb.Ticks = min(levels):2:max(levels);
 
 xlabel("$\mathrm{Re}(z)$", "Interpreter", "latex");
 ylabel("$\mathrm{Im}(z)$", "Interpreter", "latex");
@@ -128,3 +129,23 @@ outpng = fullfile(figDir, "ex5_pseudospectrum.png");
 voltopt_export_figure(fig, ax, outpdf, outpng, 'standard-fixed');
 
 fprintf('Figure saved to:\n  %s\n  %s\n', outpdf, outpng);
+
+function [x, y, Z] = read_ex5_grid(path, referenceMode)
+T = readtable(path);
+x = unique(T.x, 'sorted');
+y = unique(T.y, 'sorted');
+% The band CSV is sparse: unsampled and invalid vertices both stay NaN,
+% with their distinct provenance preserved in the CSV. Never fill holes.
+Z = NaN(numel(y), numel(x));
+[~, ix] = ismember(T.x, x);
+[~, iy] = ismember(T.y, y);
+if referenceMode
+    values = T.plot_log10_pse;
+    valid = logical(T.plot_field_valid);
+else
+    values = T.log10_pse;
+    valid = logical(T.plot_valid);
+end
+values(~valid | ~isfinite(values)) = NaN;
+Z(sub2ind(size(Z), iy, ix)) = values;
+end

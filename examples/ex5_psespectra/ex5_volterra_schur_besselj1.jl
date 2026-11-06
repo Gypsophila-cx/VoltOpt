@@ -6,7 +6,8 @@ ENV["GKSwstype"] = get(ENV, "GKSwstype", "100")
 const THIS_DIR = @__DIR__
 const DATA_DIR = joinpath(THIS_DIR, "data")
 const FIGURES_DIR = joinpath(THIS_DIR, "figures")
-include(joinpath(THIS_DIR, "ex5_continuous_pseudospectrum.jl"))
+include(joinpath(THIS_DIR, "ex5_float64_grid.jl"))
+include(joinpath(THIS_DIR, "ex5_validate_float64.jl"))
 using .Ex5ContinuousPseudospectrum
 using LinearAlgebra, Printf, Plots
 using Plots.PlotMeasures
@@ -71,16 +72,16 @@ function write_summary(io,plan,results,pse_time,assembly_time,plot_time,options,
     println(io,"Roundoff indicator is a scale estimate, not an error certificate; see README and validation references.")
 end
 
-function plot_pdf(path, ptx, pty, logpse;local_x=nothing,local_y=nothing,local_logpse=nothing)
-    levels = -14:1:-1
-    colorbar_ticks = -14:2:-2
+function plot_pdf(path, ptx, pty, logpse;local_x=nothing,local_y=nothing,local_logpse=nothing,
+                  bands=nothing,levels=DEFAULT_LEVELS)
+    colorbar_ticks = first(levels):2:last(levels)
     colorbar_y = collect(range(first(levels), last(levels), length = 512))
     colorbar_z = repeat(colorbar_y, 1, 2)
 
     p_main = plot(;
         # GR clips a contour exactly on its z/colour upper boundary. Keep
         # every requested level strictly inside that boundary; the separate
-        # colourbar below still displays the requested [-14,-1] interval.
+        # colourbar below still displays the requested interval exactly.
         clims = (first(levels)-1e-8, last(levels)+1e-8),
         colorbar = false,
         linewidth = 0.9,
@@ -96,11 +97,12 @@ function plot_pdf(path, ptx, pty, logpse;local_x=nothing,local_y=nothing,local_l
     )
 
     # GR can remap a subset of levels using that series' data range. Assign
-    # each level its explicit colour from the single shared [-14,-1] scale.
+    # each level its explicit colour from the single shared scale.
     palette=cgrad(:turbo)
     for level in levels
         use_local=local_logpse!==nothing && level<=-7
         x,y,z=use_local ? (local_x,local_y,local_logpse) : (ptx,pty,logpse)
+        bands!==nothing && level in (-13,-12) && ((x,y,z)=(bands.x,bands.y,bands.z))
         c=palette[(level-first(levels))/(last(levels)-first(levels))]
         contour!(p_main,x,y,z;levels=[level],color=cgrad([c,c]),
             clims=(first(levels)-1e-8,last(levels)+1e-8),
@@ -136,20 +138,39 @@ function plot_pdf(path, ptx, pty, logpse;local_x=nothing,local_y=nothing,local_l
 end
 
 
-function main(args=ARGS)
-    all(a->a in ("--quick","--validate"),args) || error("Options: --validate or --quick; no option runs the full 320x300 grid.")
+function reference_grid(path)
+    rows=Dict{Tuple{Float64,Float64},Float64}()
+    for line in Iterators.drop(eachline(path),1)
+        c=split(line,',')
+        rows[(parse(Float64,c[1]),parse(Float64,c[2]))]=parse(Float64,c[29])
+    end
+    x,y=axes64(rows); z=[rows[(xx,yy)] for yy in y,xx in x]
+    (;x,y,z)
+end
+
+function reference_main(args)
+    all(a->a in ("--quick","--validate","--plot-only"),args) || error("Reference options: --quick, --validate, --plot-only")
+    # Frozen reference/ data and pictures are never overwritten, even explicitly.
+    reference_root=joinpath(THIS_DIR,"reference")
+    reference_output=joinpath(reference_root,"recomputed")
     # Small Ritz and validation matrices: avoid multithreaded BLAS overhead.
     BLAS.set_num_threads(1)
     if "--validate" in args
-        validate(output_dir=joinpath(DATA_DIR,"validation"))
+        validate(output_dir=joinpath(reference_output,"data","validation"))
         "--quick" in args || return nothing
     end
     quick = "--quick" in args
-    data_dir = quick ? joinpath(DATA_DIR,"quick") : DATA_DIR
-    figures_dir = quick ? joinpath(FIGURES_DIR,"quick") : FIGURES_DIR
+    data_dir = joinpath(reference_output,quick ? "quick" : "data")
+    figures_dir = joinpath(reference_output,quick ? "quick_figures" : "figures")
     mkpath(data_dir); mkpath(figures_dir)
     csv_path = joinpath(data_dir,OUTPUT_STEM*"_pseudospectrum.csv")
     pdf_path = joinpath(figures_dir,OUTPUT_STEM*".pdf")
+    if "--plot-only" in args
+        source=isfile(csv_path) ? data_dir : joinpath(reference_root,"data")
+        g=reference_grid(joinpath(source,OUTPUT_STEM*"_pseudospectrum.csv"))
+        l=reference_grid(joinpath(source,OUTPUT_STEM*"_local.csv"))
+        return plot_pdf(pdf_path,g.x,g.y,g.z;local_x=l.x,local_y=l.y,local_logpse=l.z,levels=-14:-1)
+    end
     options = PseOptions()
     started=time()
     local plan
@@ -165,7 +186,7 @@ function main(args=ARGS)
     write_pseudospectrum_csv(local_path,ref.lx,ref.ly,ref.local_records)
     logpse = [r.plot_log10 for r in ref.records]
     local_logpse = [r.plot_log10 for r in ref.local_records]
-    plot_time = @elapsed plot_pdf(pdf_path,ptx,pty,logpse;local_x=ref.lx,local_y=ref.ly,local_logpse)
+    plot_time = @elapsed plot_pdf(pdf_path,ptx,pty,logpse;local_x=ref.lx,local_y=ref.ly,local_logpse,levels=-14:-1)
     total_time=time()-started
     summary_path=joinpath(data_dir,OUTPUT_STEM*"_summary.txt")
     open(summary_path,"w") do io
@@ -175,6 +196,62 @@ function main(args=ARGS)
     println("saved CSV: ",csv_path)
     println("saved PDF/PNG: ",pdf_path)
     return ref
+end
+
+function main(args=ARGS)
+    "--reference" in args && return reference_main(filter(!=("--reference"),args))
+    all(a->a in ("--quick","--validate","--reuse-frozen","--plot-only"),args) ||
+        error("Options: --quick, --validate, --reuse-frozen, --plot-only, --reference")
+    length(args)<=1 || error("Choose one default-mode option")
+    BLAS.set_num_threads(1)
+    if "--quick" in args || "--validate" in args
+        return validate_default64(;full="--validate" in args)
+    end
+    started=time()
+    mkpath(DATA_DIR); mkpath(FIGURES_DIR)
+    paths=(main=joinpath(DATA_DIR,OUTPUT_STEM*"_pseudospectrum.csv"),
+           local8=joinpath(DATA_DIR,OUTPUT_STEM*"_local.csv"),
+           bands=joinpath(DATA_DIR,OUTPUT_STEM*"_bands.csv"))
+    mode="--reuse-frozen" in args ? "frozen Float64 reuse" : "--plot-only" in args ? "plot only" : "fresh Float64 calculation"
+    data = if "--reuse-frozen" in args
+        (main=read64(joinpath(OUT64,"main.csv")),local8=read64(joinpath(OUT64,"local8.csv")),
+         bands=read64(joinpath(OUT64,"band32.csv")))
+    elseif "--plot-only" in args
+        (main=read64(paths.main),local8=read64(paths.local8),bands=read64(paths.bands))
+    else
+        compute_default64()
+    end
+    @assert !isdefined(E5,:Ex5HighPrecision)
+    @assert length(data.main)==96000 && length(data.local8)==39999
+    if !("--plot-only" in args)
+        for name in propertynames(paths); write64(getproperty(paths,name),getproperty(data,name)); end
+    end
+    g,l,b=grid64(data.main),grid64(data.local8),grid64(data.bands)
+    @assert (first(g.x),last(g.x),first(g.y),last(g.y))==(-0.4,0.4,-0.5,0.2)
+    boundary=vcat(l.z[1,:],l.z[end,:],l.z[:,1],l.z[:,end])
+    @assert all(v->isfinite(v)&&v>-7,boundary)
+    plotting=@elapsed plot_pdf(joinpath(FIGURES_DIR,OUTPUT_STEM*".pdf"),g.x,g.y,g.z;
+        local_x=l.x,local_y=l.y,local_logpse=l.z,bands=b)
+    if !("--plot-only" in args)
+        open(joinpath(DATA_DIR,OUTPUT_STEM*"_summary.txt"),"w") do io
+            println(io,"Frozen default: Float64 VoltMat_Leg + continuous Lanczos + adaptive QR")
+            println(io,"mode: $mode; Julia $(VERSION); options: $(PseOptions())")
+            println(io,"region: [-0.4,0.4] x [-0.5,0.2]; main: 320x300; local h/8: 201x199")
+            println(io,"whole levels -6:-1: main; -11:-7: local h/8; -13:-12: h/32 bands via h/16")
+            println(io,"levels and colorbar: -13:-1; no 1e-14 contour; no BigFloat/rescue/filling/smoothing")
+            for name in propertynames(data)
+                rows=getproperty(data,name)
+                statistics(io,string(name),rows,mode=="fresh Float64 calculation" ? -1 : 0,NaN,0)
+            end
+            println(io,"plot seconds: $plotting; execution seconds: $(time()-started)")
+            println(io,"Incremental sampling timings are NOT inferred from reused data; historical summaries are in reference/source_snapshot.zip under float64_experiment/.")
+            println(io,"new=-1 means fresh evaluations across intermediate grids were not counted in this final-dataset summary.")
+            println(io,"Origin geometry remains unresolved locally; finite values and failure states are preserved.")
+            println(io,"Frozen reference is separate in reference/; code/data version: data/float64_grid/default_freeze.toml")
+        end
+    end
+    println("Saved Float64 outputs; levels -13:-1; mode=$mode; elapsed $(time()-started)s")
+    data
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__

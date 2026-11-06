@@ -1,0 +1,348 @@
+freeze_id = "ex5-float64-2026-11-06"
+base_commit = "8c5a8f1244d7ab5beb9cbd911c06327410baccde"
+description = "Fixed Float64 algorithms/options; main 320x300; local h/8; low-level h/32 bands via h/16"
+levels = [-13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]
+reproduce = "julia --compiled-modules=existing --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl --reuse-frozen"
+formal_output_note = "Formal exports may be regenerated; PDF metadata and timing can differ. Validation locks sources, frozen experiment and reference files."
+cleanup = "2026-11-06: 23 historical experiment files archived; default calculations and five grid inputs unchanged"
+
+[[files]]
+path = "README.md"
+role = "source"
+sha256 = "5ddb542ad694640b08b33dbb9047792ac7d1ea91b005bee51a501ea322d3f334"
+
+[[files]]
+path = "ex5_volterra_schur_besselj1.jl"
+role = "source"
+sha256 = "507e9c53ccc56b48a070409269ed56bd516297ca98d4677421d84036562ae7fc"
+
+[[files]]
+path = "ex5_plot.m"
+role = "source"
+sha256 = "f644d84d5872c98ba18ad31be3e3028cd86410d91cde874edef9e14bf426a34f"
+
+[[files]]
+path = "ex5_float64_grid.jl"
+role = "source"
+sha256 = "39b6c9096c1fecacdadc84fd36461fefc30442475b3542624f60f4520567c1c3"
+
+[[files]]
+path = "ex5_validate_float64.jl"
+role = "source"
+sha256 = "84ee65a4b68a844835af4a3e444347f2dd83ce1887b6a8d2d3633165ad8adbac"
+
+[[files]]
+path = "ex5_continuous_pseudospectrum.jl"
+role = "source"
+sha256 = "0798344447946f3217a0037e3c29cc385932b56176d610702fd508b288cbe059"
+
+[[files]]
+path = "ex5_precision.jl"
+role = "source"
+sha256 = "8917ce8949d71cff03ee69f944cb5989c807042795f1c88779a660338b8400c5"
+
+[[files]]
+path = "../../src/VoltMat/voltmat_leg.jl"
+role = "source"
+sha256 = "e409ab908cb442cf422140cc1252621cb4f6ec785dad69d3aaba599c9dd183a2"
+
+[[files]]
+path = "../../tools/voltopt_plot_style.m"
+role = "source"
+sha256 = "8ebd03f000ff3513cc4c07b49b1e0723128041c953f70058eb8220bf21de4a38"
+
+[[files]]
+path = "../../tools/voltopt_export_figure.m"
+role = "source"
+sha256 = "265732d3d12041a12900306b236d9b0d66060b8b27c1a6308234d0a45bdd52b4"
+
+[[files]]
+path = "../../Project.toml"
+role = "source"
+sha256 = "cd981e2ed6163627389840aaa1d8e7cddc183a25e16d9a6dfe1543019bfe102d"
+
+[[files]]
+path = "../../Manifest.toml"
+role = "source"
+sha256 = "1f8beb461eb02745a578d09d94331590e5c3c41e47b5b46766c17be04d1fb056"
+
+[[files]]
+path = "data/float64_grid/band16.csv"
+role = "frozen_experiment"
+sha256 = "c0c7aa6c22383a5e4ccd068dbec3b3b5e2373169aa4702027f4edf61a16a640c"
+
+[[files]]
+path = "data/float64_grid/band32.csv"
+role = "frozen_experiment"
+sha256 = "34dc8d668435486195bdf2826dffb4b5353f7a8523bf9909eaf029e02345b773"
+
+[[files]]
+path = "data/float64_grid/baseline_sha256.csv"
+role = "frozen_experiment"
+sha256 = "6647cc84adce9b9990144cc832a66b7644782f2852027e5c0feb74c76a3f0b83"
+
+[[files]]
+path = "data/float64_grid/local4.csv"
+role = "frozen_experiment"
+sha256 = "99e177f32111e43e4bd6446744deaefa96b902c8327af435f2635f82207b31c7"
+
+[[files]]
+path = "data/float64_grid/local8.csv"
+role = "frozen_experiment"
+sha256 = "0924a294684058e361b0701a6e1341f3e44a886f7f9f3f022d39b6c00e34e4fa"
+
+[[files]]
+path = "data/float64_grid/main.csv"
+role = "frozen_experiment"
+sha256 = "94968c964fab46c2686f2978981aee4297ded7a7a9f60743cde0c97e2b8715aa"
+
+[[files]]
+path = "reference/data/ex5_volterra_schur_besselj1_local.csv"
+role = "reference"
+sha256 = "e222f922221672698d79a42cf07967c3d89f8354392f905c7e6b6f4587634e7f"
+
+[[files]]
+path = "reference/data/ex5_volterra_schur_besselj1_pseudospectrum.csv"
+role = "reference"
+sha256 = "179da08385a3c414c9468147d7b71dc8dc772ebed1cc9549e6eaaa0f33de75a5"
+
+[[files]]
+path = "reference/data/ex5_volterra_schur_besselj1_summary.txt"
+role = "reference"
+sha256 = "8085137179777f73d2be2263e45329e7ff7e4c112f95ed795583419d61df352f"
+
+[[files]]
+path = "reference/figures/ex5_pseudospectrum.pdf"
+role = "reference"
+sha256 = "9cc87a6f438408512b184a5ecf0c085368fda735c33bea4ac9e213b9806e19bf"
+
+[[files]]
+path = "reference/figures/ex5_pseudospectrum.png"
+role = "reference"
+sha256 = "a4cff8e19cc4f8c45db3674b6107cebe1988184e78928b85a6877900165ab73d"
+
+[[files]]
+path = "reference/figures/ex5_volterra_schur_besselj1.pdf"
+role = "reference"
+sha256 = "56a67fc3c43f8619f28e831856c2d520399903d9315c9e2882ba0c02b7cc4198"
+
+[[files]]
+path = "reference/figures/ex5_volterra_schur_besselj1.png"
+role = "reference"
+sha256 = "e936c86bccd8bd824082ff6310bdf678be0124d626fd05f61e9d91b22ca5bd7c"
+
+[[files]]
+path = "data/validation/ex5_refinement_validation.log"
+role = "reference"
+sha256 = "d7804e44d9b33056d1055da944d8113d6c4e0048cb04077b91334a6a722ac10f"
+
+[[files]]
+path = "data/validation/ex5_validation_references.csv"
+role = "reference"
+sha256 = "8e55183a40d8222ba873473c654f7ea3979709f672e3ef47f8ee984b7e961837"
+
+[[files]]
+path = "reference/source_snapshot.zip"
+role = "reference"
+sha256 = "353483c62c509cd08a28f383b0e1b106bb41fa6f355cba5ead9812d0c6104971"
+
+[[files]]
+path = "data/ex5_volterra_schur_besselj1_bands.csv"
+role = "formal_output"
+sha256 = "34dc8d668435486195bdf2826dffb4b5353f7a8523bf9909eaf029e02345b773"
+
+[[files]]
+path = "data/ex5_volterra_schur_besselj1_local.csv"
+role = "formal_output"
+sha256 = "0924a294684058e361b0701a6e1341f3e44a886f7f9f3f022d39b6c00e34e4fa"
+
+[[files]]
+path = "data/ex5_volterra_schur_besselj1_pseudospectrum.csv"
+role = "formal_output"
+sha256 = "94968c964fab46c2686f2978981aee4297ded7a7a9f60743cde0c97e2b8715aa"
+
+[[files]]
+path = "data/ex5_volterra_schur_besselj1_summary.txt"
+role = "formal_output"
+sha256 = "18126e67585cee7ad4b052a285dc65119e718f22a303e6e04208fb6d46544a7c"
+
+[[files]]
+path = "figures/ex5_pseudospectrum.pdf"
+role = "formal_output"
+sha256 = "4d4743c9991bfee95ddd009e8cbedd3465581c70f1b20d6db42073641fc7b234"
+
+[[files]]
+path = "figures/ex5_pseudospectrum.png"
+role = "formal_output"
+sha256 = "480c4d76ded6238347cceddd502be8a6eb35c7021d47c493b685bf03de15b087"
+
+[[files]]
+path = "figures/ex5_volterra_schur_besselj1.pdf"
+role = "formal_output"
+sha256 = "a6186bae3bf56a6ec80acc63251400a33f5a3127c08d4283446c138f4fb43be4"
+
+[[files]]
+path = "figures/ex5_volterra_schur_besselj1.png"
+role = "formal_output"
+sha256 = "b1c5982d999e6ec83e71ce422bc7820baee6378a6d568826320fd03c9d4576c1"
+
+[[archived_files]]
+path = "ex5_float64_compare.py"
+role = "source"
+sha256 = "b99788aeea9564968fb322e799e6a18e360951cf95aea03fc010ac13e1b3a338"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/ex5_float64_compare.py"
+
+[[archived_files]]
+path = "data/float64_grid/axis_convergence.csv"
+role = "frozen_experiment"
+sha256 = "ee7c699b39c09a5e319fa751a825ce048346ec80a8e20f7164a07442c8d6804d"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/axis_convergence.csv"
+
+[[archived_files]]
+path = "data/float64_grid/axis_errors.csv"
+role = "frozen_experiment"
+sha256 = "5d05f3e0e82af0ce46e36398bb41b38812416a7b0c38ae40fab69faeb0240df3"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/axis_errors.csv"
+
+[[archived_files]]
+path = "data/float64_grid/axis_samples.csv"
+role = "frozen_experiment"
+sha256 = "4e17522e1edb74e49b712aee5c57c818970df32c78b2563a3b83d9139fed6a37"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/axis_samples.csv"
+
+[[archived_files]]
+path = "data/float64_grid/band16_summary.txt"
+role = "frozen_experiment"
+sha256 = "9375456cf2ea078668e53921613d73bff61568e1a481fb0f9cce1ab4e4331e0e"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/band16_summary.txt"
+
+[[archived_files]]
+path = "data/float64_grid/band32_summary.txt"
+role = "frozen_experiment"
+sha256 = "745dca2ade6b8f7fce7902bc3bdf4d12503222653094b93177067cbd4e989010"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/band32_summary.txt"
+
+[[archived_files]]
+path = "data/float64_grid/comparison_summary.json"
+role = "frozen_experiment"
+sha256 = "edf04fa3733283530368b7646528c1fbf636cf3ae1193eb761629ce8ddde99a7"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/comparison_summary.json"
+
+[[archived_files]]
+path = "data/float64_grid/contour_metrics.csv"
+role = "frozen_experiment"
+sha256 = "6c1777f344612743237ea9afc55f45d35d43f4da7d8b2b051ed2c50530dd28ae"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/contour_metrics.csv"
+
+[[archived_files]]
+path = "data/float64_grid/local8_summary.txt"
+role = "frozen_experiment"
+sha256 = "6841092d1a6ed6289262813f24380bcea02cef8bc80be0e475222bb27f2bace9"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/local8_summary.txt"
+
+[[archived_files]]
+path = "data/float64_grid/paired_value_errors.csv"
+role = "frozen_experiment"
+sha256 = "a8cfe7f250051764f271643d6ad0fd7d2d0c6c7b9ea91db9ffb0055b82bc840c"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/paired_value_errors.csv"
+
+[[archived_files]]
+path = "data/float64_grid/pilot_summary.txt"
+role = "frozen_experiment"
+sha256 = "9e48f02c25a2ebeb5562d4da26478c1608047c1a0deb1e4e793a0516b938cac7"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/pilot_summary.txt"
+
+[[archived_files]]
+path = "data/float64_grid/PLAN.md"
+role = "frozen_experiment"
+sha256 = "431e2e279dd055128fa4742e90d55f5c3b716edaa424c3ad4c520c88fb574ba4"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/PLAN.md"
+
+[[archived_files]]
+path = "data/float64_grid/REPORT.md"
+role = "frozen_experiment"
+sha256 = "2bdfe49a95e8863c035382f90bdbc81eafc2d3673bb3b5133941e792e7e83c0e"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/REPORT.md"
+
+[[archived_files]]
+path = "data/float64_grid/verification_samples.csv"
+role = "frozen_experiment"
+sha256 = "410d2e70261011543f012e8d4e2e4984670b232fceb0dd0a06a2d546829aaeb7"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/verification_samples.csv"
+
+[[archived_files]]
+path = "data/float64_grid/verify_summary.txt"
+role = "frozen_experiment"
+sha256 = "3851fd47f772dab0f8f5ca81b1bb6504393396af0665799e35c40370dbfca6a8"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/data/float64_grid/verify_summary.txt"
+
+[[archived_files]]
+path = "figures/float64_grid/ex5_float64_comparison.pdf"
+role = "frozen_experiment"
+sha256 = "e89fcb4f3bad72e02e29c8c57f66b5a3171a072afc129061b4bcc1666bbb4ed5"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/figures/float64_grid/ex5_float64_comparison.pdf"
+
+[[archived_files]]
+path = "figures/float64_grid/ex5_float64_comparison.png"
+role = "frozen_experiment"
+sha256 = "1558abe45040e8a738a3c1cd0c8f4b303e72d041f552fbb259bc3c47b1027683"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/figures/float64_grid/ex5_float64_comparison.png"
+
+[[archived_files]]
+path = "figures/float64_grid/ex5_float64_convergence.pdf"
+role = "frozen_experiment"
+sha256 = "e1977f3c2d57e1bc9c82def9109dcb1f7bec940b968eb62edfa925ca167b403c"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/figures/float64_grid/ex5_float64_convergence.pdf"
+
+[[archived_files]]
+path = "figures/float64_grid/ex5_float64_convergence.png"
+role = "frozen_experiment"
+sha256 = "a3e9edb526cab76a020b328c14fbb29b13c70752fac845c4c98f26b153461ec1"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/figures/float64_grid/ex5_float64_convergence.png"
+
+[[archived_files]]
+path = "figures/float64_grid/ex5_float64_refinement.pdf"
+role = "frozen_experiment"
+sha256 = "122eeb939fea7077b5ace611005360617929b0f491522789cb4b98ca4a20c7f7"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/figures/float64_grid/ex5_float64_refinement.pdf"
+
+[[archived_files]]
+path = "figures/float64_grid/ex5_float64_refinement.png"
+role = "frozen_experiment"
+sha256 = "2b2aece46ffffadb4eedfcfc4680999a1b2f1c4ecfecaa5e7df849d17fd25fe3"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/figures/float64_grid/ex5_float64_refinement.png"
+
+[[archived_files]]
+path = "figures/float64_grid/ex5_pseudospectrum_float64.pdf"
+role = "frozen_experiment"
+sha256 = "2d4d838e5d5d31ffcf63be57164dd616e3ffd449229a2ba8b91996c464476d37"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/figures/float64_grid/ex5_pseudospectrum_float64.pdf"
+
+[[archived_files]]
+path = "figures/float64_grid/ex5_pseudospectrum_float64.png"
+role = "frozen_experiment"
+sha256 = "d22c945519106682a66887924f8adf9c4de6065b5b983188a63508121481f2d4"
+archive = "reference/source_snapshot.zip"
+entry = "float64_experiment/figures/float64_grid/ex5_pseudospectrum_float64.png"

@@ -1,163 +1,142 @@
-﻿# Ex5 连续 Volterra 伪谱：局部加密与精度补算
+# Ex5 连续 Volterra 伪谱：冻结的 Float64 默认版本
 
 核 `K(x,y)=-im*besselj(1,2*(x-y)+x*y)`，`-1<=y<=x<=1`。
-默认计算标准无权 L2([-1,1]) 上原始 V 的 `rho(z)=1/norm((zI-V)^(-1))`；
-`operator_scale=1.0`。文件名中的 schur 为兼容历史命令而保留，生产计算不使用固定方阵 Schur/SVD。
+计算标准无权 L2([-1,1]) 上原始算子的 `rho(z)=1/norm((zI-V)^(-1))`，`operator_scale=1.0`。
+历史文件名中的 schur 保留作兼容；默认计算不使用固定方阵 Schur/SVD。
 
-## 运行和输出
+**2026-11-06 起，默认采用已验证的纯 Float64 方案：主网格 + h/8 局部网格 + 低层 h/32 带区。**
+默认等值层为 **10^-1 至 10^-13**，颜色条为 **[-13,-1]**。默认计算及 Julia/MATLAB 绘图不调用 BigFloat，也不使用高精度补算数据或上界。
+
+## 默认运行、快速验证与独立绘图
+
+从仓库根目录运行：
 
 ```powershell
-julia --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl --validate
-julia --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl --quick
-julia --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl
+# 从核开始完整计算，不读取已有 CSV 或高精度数据
+julia --compiled-modules=existing --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl
+
+# 复用已冻结的纯 Float64 数据，生成正式数据及 Julia 图片
+julia --compiled-modules=existing --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl --reuse-frozen
+
+# 小网格执行同一完整采样流程，不写正式输出
+julia --compiled-modules=existing --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl --quick
+
+# 另核对全尺寸选区、共享点、边界和冻结哈希，不重跑大网格
+julia --compiled-modules=existing --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl --validate
+
+# 两个入口均只读取正式 Float64 CSV
+julia --compiled-modules=existing --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl --plot-only
 matlab -batch "run('examples/ex5_psespectra/ex5_plot.m')"
 ```
 
-本机沙箱中 Julia 需加 `--compiled-modules=existing`，避免写用户预编译目录；
-MATLAB 需在沙箱外启动，以加载本机设置/ApplicationService。没有新增依赖。
-`include` 不启动网格。`--quick` 的所有输出位于 data/quick、figures/quick，不覆盖正式结果。
-快速试跑产物不常驻保存，可用上述命令重新生成。原始资料包 ZIP 保留作参考档案，运行不依赖解压快照或本地矩阵构造副本。
+本机沙箱使用 `--compiled-modules=existing` 避免写用户预编译目录；普通环境可省略。
+MATLAB 在本机需于沙箱外启动以加载设置/ApplicationService。未新增 Julia/MATLAB 依赖。
+`include` 不自动计算。`--quick` 现在是快速入口验证，不生成低分辨率正式图片。
+默认 `--validate` 不运行旧的高精度/SVD 验证流程。
 
-主网格为 320×300，计算和显示范围严格为 **[-0.4,0.4]×[-0.5,0.2]**。
-原输出路径保留：
+正式输出：
 
-- `data/ex5_volterra_schur_besselj1_pseudospectrum.csv`
-- `data/ex5_volterra_schur_besselj1_summary.txt`
-- `figures/ex5_volterra_schur_besselj1.pdf`、`.png`（Julia）
-- `figures/ex5_pseudospectrum.pdf`、`.png`（MATLAB）
+- `data/ex5_volterra_schur_besselj1_pseudospectrum.csv`：320×300 主网格。
+- `data/ex5_volterra_schur_besselj1_local.csv`：201×199、h/8 完整局部网格。
+- `data/ex5_volterra_schur_besselj1_bands.csv`：h/32 稀疏带区的 17177 个已计算样本。
+- `data/ex5_volterra_schur_besselj1_summary.txt`：来源、参数和有效/失效点统计。
+- `figures/ex5_volterra_schur_besselj1.pdf`、`.png`：Julia，保留 720×480 画布。
+- `figures/ex5_pseudospectrum.pdf`、`.png`：MATLAB，保留原共享物理尺寸、InnerPosition、字体、线宽和 0.6 cm 色条间距。
 
-增加一个必要的局部数据文件 `data/ex5_volterra_schur_besselj1_local.csv`。
-局部数据与主网格采用相同列结构。核、稀疏算子容量在网格间复用，QR 因子只在同一移位/方向内复用。
+正式 CSV 使用原 CSV 的**前 18 列**，保留原始 rho、log10 值、QR/Lanczos 诊断、状态和 `plot_valid`。
+数据按 x 外层、y 内层排序；带区只存实际采样坐标，不能按完整网格直接 reshape。
+绘图只接纳 `plot_valid=1` 且有限的 `log10_pse`；未采样点、无效点和精确原点保持 NaN。
+CSV 中不同来源仍可区分，未采样点不计作求解失败。不填孔、不平滑、不强制闭合。
 
-## 构造与连续算法
+## 固定算法与网格
 
-Float64 路径仍为 `build_volterra_plan / ensure_capacity! -> normalized_matrix ->`
-`src/VoltMat/voltmat_leg.jl:VoltMat_Leg.voltmat_leg(real(C_Khat),M-1)` 和同函数的虚部调用。
-沿用 Duffy–Legendre 插值、CH/Adams 递推和带状组装，未改 src 生产算法或历史副本。
-实虚部合成后，仅做一次稀疏正交归一缩放 `A=D^-1 B D`，`D_nn=sqrt((2n+1)/2)`。
-默认核容差及显式平台容差均为 5e-15，C_Khat 为 24×16，dropzeros_tol=0。
-扩容不重算缩放或核系数。没有导入 PseSp 的 ACA、低秩、分离核或乘法–积分构造。
+默认仍为原 **VoltMat_Leg 矩阵构造 + 自适应 QR + 连续算子 Lanczos**。
+核插值、矩阵、QR 和 Lanczos 全部使用 Float64/ComplexF64。
+Duffy–Legendre 插值、CH/Adams 递推、带状组装、正交归一缩放及核心算法均未修改。
+核容差/平台容差固定为 `5e-15`，初始插值阶数 24，核系数块 24×16，`dropzeros_tol=0`。
+固定选项为 `PseOptions(20,10,1e-3,eps(Float64),100.0,true,1,0,true)`，不调用强化 retry64 配置。
 
-`ex5_continuous_pseudospectrum.jl` 仍实现 Deng–Liu–Xu Algorithms 2.1/3.1 和式 (4.41)：
-先解 `(zI-A)v=u`，再解 `(conj(z)I-A*)w=v`，最大 Ritz 值 theta 给出 `rho=1/sqrt(theta)`。
-伴随来自同一条目提供器的共轭转置，并保留真实矩形附加行列。
-增量 Householder QR 检查完整变换 RHS 尾部，默认 tol_solve=eps(Float64)；
-外层零延拓复向量、两遍重正交、厚重启及明确失败状态保持原实现。
-默认 p=20、max_cycles=10、tol_lanczos=1e-3、C_L=100。
+主网格固定 **320×300**，计算及显示区域固定 **[-0.4,0.4]×[-0.5,0.2]**。
+局部区域仍由原 `local_axes` 确定，冻结值为
+`[-0.031347962382445145,0.031347962382445145] × [-0.04857859531772575,0.009364548494983277]`。
+h 表示各方向主网格间距：
 
-新增诊断选项 min_steps、solve_min_n、roundoff_stop，允许检验“更多计算是否真的有用”。
-异常主网格点以可复现随机初向量、p=40、max_cycles=20、tol_lanczos=1e-10、
-QR 容差 eps/32、最少 128 个求解系数重试。数值 breakdown 仍正确提前退出，不能强行归一化。
+| 阶段 | 实际样本数 | 用途 |
+|---|---:|---|
+| 主网格 | 96000 | 10^-1 至 10^-6 |
+| h/4 局部 101×100 | 10100 | 局部起点，后续复用 |
+| h/8 局部 201×199 | 39999 | 10^-7 至 10^-11 |
+| h/16 带区 | 7401 | 中间加密：跨低两层单元、相邻无效边界及保护带 |
+| h/32 带区 | 17177 | 最终 10^-12、10^-13 |
 
-## 为什么需要高精度
+原实验选区规则提取为共享函数 `refined_coordinates64`，没有重新设计。
+共享顶点直接复用；新点调用原 `continuous_pse(...;options=PseOptions())`。
+每条等值层完整取自一张网格，不在轮廓中拼接主网格与局部网格。
 
-上一轮网格在 1e-12 以下只有 22 个点，1e-13 附近只有 2 个有效绘图点，1e-14 以下全被屏蔽。
-因此粗采样和 NaN 孔洞确实会损坏轮廓，但不是唯一原因：
+## 精度与原点限制
 
-- A/B：掩码孔洞与网格不足共同造成缺口和不稳定插值；本轮加密并补算有效数据。
-- C：增加子空间/循环上限、采用不同初向量、收紧停止条件后，Float64 低量级值仍偏离高精度。
-  低处通常两步已到数值不变子空间；增加步数不能修复有误差的预解式。
-- D/E：Float64 QR 的小尾估计不保证极病态方程的实际残差小；核/矩阵及求解舍入被放大。
-  例如 z=-0.016im，Float64 约 9.4201e-15，而完整高精度约 9.39921756e-15。
-  将原 Float64 矩阵固定、仅用 192 位稠密 QR 作控制实验得到 9.40878644e-15：
-  核/矩阵误差影响约 0.102%，QR/Lanczos 新增影响约 0.120%。在 z=-0.02im，
-  二者约为 8.29e-6 和 1.21e-5。控制实验仅用于分解误差，绝不充当高精度算子参考。
-- F：缺失值会截断 contour 的局部单元；给原点 -Inf 任意设成 -16 同样会制造假位置。
-  本轮既不任意填孔，也不使用有限原点哨兵值。
-
-新增 `ex5_precision.jl` 为局部补算提供隔离的 BigFloat 特化模块：读取**当前工作树**中的
-VoltMat_Leg 函数体及本例 QR/Lanczos 函数体，经语法树提升数值类型、浮点常量、整数除法、
-标量/广播平方根与归一化除法。矩阵从高精度物理 Bessel 核重新插值和组装；
-不是把已有 Float64 矩阵转换成 BigFloat，也没有复制参考快照覆盖源码。
-Golub–Welsch 的小对称特征问题及 Ritz 问题使用通用高精度 Jacobi 求解；Bessel J1 用收敛幂级数。
-现有矩阵构造函数体的递推、组装及带宽逻辑完全保留。
-
-生产补算采用 128 位、核容差 1e-27、QR 容差 1e-28；仅处理 rho<1e-11 或初始无效的点，
-给最高目标低层 1e-12 留一阶余量；跨轮廓缺失单元再单独补算。
-验证另外从核开始建立 192 位、核容差 1e-39、QR 容差 1e-40 的独立配置，
-并以 128/160 阶稠密高精度 QR 预解式迭代作独立求解方法对照。没有全网格 BigFloat 计算。
-128/192 位算子差约 1.33e-30，独立物理核采样误差约 1e-30 或更小。
-代表性 1e-12、1e-13、1e-14 轮廓点的精度/初向量/解法对照见验证日志。
-这些是数值验证，不能包装成严格的无限维算子误差证明。
-
-## 局部网格、数据来源和绘图
-
-从主网格低量级点包围盒自动确定局部区域，以 1e-7 外围及三层主网格间距留边。
-局部间距为主网格的 1/4；x 对称、y 锚定零，保存完整原始数值与状态。
-最终**整条** 1e-14～1e-7 轮廓使用局部网格，1e-6～1e-1 使用主网格，
-不在一条轮廓中拼接两张网格。要求局部边界全部高于 1e-7，避免接缝和边界截断。
-边界附近仍有缺失值时，再对相关顶点进行高精度补算。
-
-主 CSV 的前 18 列保留原始 Float64 结果，包括 pse、log10_pse、status、plot_valid。
-新增 retry64_*、final_*、precision_bits、plot_log10_pse、plot_source、plot_field_valid、rho_upper_bound，
-区分原始值、重试、高精度恢复和绘图数据；final_* 还记录 QR/Ritz 残差与舍入指标。
-第 38 列 plot_resolution_mask 另外标记：点值有效，但所在尖端的空间几何尚未解析。
-该标记只将 plot_log10_pse 置 NaN，保留 final_* 及原 plot_source；不移动轮廓或填入虚构数值。
-高精度结果只在 CSV 导出时转为可往返的 Float64 数值；核构造、矩阵、QR 和 Lanczos 本身使用 128 位运算。
-CSV 仍按外层 x、内层 y 写入，reshape 为 [ny,nx]。
-
-plot_source 含义：
-
-- float64：可靠区间的原始数值；
-- rescue128：从核开始的 128 位补算结果；
-- sublevel_bound：只能可靠判定处于所请求轮廓内部，rho 本身未恢复；保持 NaN，不参与 contour 插值；
-- spectral_point：精确 z=0，rho=0、log=-Inf；保持 NaN 绘图值，不设任意有限哨兵；
-- unresolved：补算后仍不能可靠使用，保持 NaN。
-
-内部分类使用 `rho(z) <= norm((zI-A)v)/norm(v)`，在重建的高精度矩阵上评价，
-加 1e-25 的保守核误差余量（由更高精度/分辨率检查支持，并非严格误差证书）。
-该上界**不作为 pse，也不作为等值线采样值**。没有插值填孔或大面积平滑。
-极小于 1e-20 的数值不会仅凭 Lanczos 停止而获得已恢复状态。
-
-每次完整运行核对低三层虚轴下交点的粗/细网格差及高精度求根位置，并断言误差小于半个局部网格间距。
-另外报告所有接触未解析点的跨轮廓单元及其物理范围，不能把原点微小尖端的缺失几何称为已认证闭合曲线。
-**轮廓主要部分的点值精度、网格位置精度、原点尖端是否闭合，是三个不同结论。**
-
-Julia 和 MATLAB 均固定显示 [-0.4,0.4]×[-0.5,0.2]，保留原画布尺寸、高度和数学标注。
-MATLAB 保持共享 InnerPosition，通过 ex5 自身的 PlotBoxAspectRatio 给色条留出 0.6 cm 间距；
-可见轴框为 10.2314×8.55 cm，避免 axis normal 填满轴框后与色条贴合。
-共享 tools 样式/导出函数没有修改，PDF 仍为 Julia 720×480 pt、MATLAB 423×310 pt。
-Julia 保留 GR 色阶边界外扩 1e-8 的修正，避免漏画上边界 1e-1；实际色条仍为 [-14,-1]。
-每个 Julia 等值层显式取统一 turbo 色阶上的颜色，避免分别绘制主/细网格时 GR 重映射颜色。
-
-## 本轮实验记录
-
-`--validate` 全部 169 项通过；另有 8 项 CSV 写出及生产绘图屏蔽一致性检查通过。
-新版 `--quick` 完成，用时 365.145 s。
-默认完整入口用时 **2261.225 s**，其中主网格 95.770 s、局部加密/补算及位置验证 2139.917 s、Julia 导图 21.792 s。
-这是针对性高精度补算的实际成本，不是上一轮仅 Float64 的 91.501 s。
-
-自动局部网格为 **101×100**，区域为
-`[-0.0313479624,0.0313479624] × [-0.0485785953,0.00936454849]`，
-间距 `(0.00062695925,0.00058528428)`，均为主网格的 1/4。
-
-| 统计 | 主网格 | 局部网格 |
+| epsilon | 冻结 h/32 虚轴下交点 | 对冻结高精度根的绝对位置误差 |
 |---|---:|---:|
-| 初始无效/严重舍入点（不计精确原点） | 40 | 648 |
-| 其中恢复有效点值 | 20 | 325 |
-| 其中仅恢复内部上界分类 | 20 | 323 |
-| 高精度有效点值总数（含原先有效的低层点） | 56 | 862 |
-| 最终绘图采样数（含空间屏蔽） | 95980 | 9753 |
+| 1e-12 | -0.019709719226608614 | 5.65e-8 |
+| 1e-13 | -0.01770261393463005 | 2.41e-8 |
 
-共 **918** 个高精度有效点值、**343** 个点值仍未恢复但已分类的内部点，另有精确原点。
-未分类失败 **0**，绘图插值 **0**。所有初始异常点的逐点结果均保留在 CSV；
-上一轮 16 个异常点另在验证日志中逐一记录。
-另外有 **23** 个有效数值点只因尖端空间分辨率不足而从绘图中排除；数值本身没有删除。
+低层**已解析主体**位置误差较小；在 `Im(z)<=-0.00526755852843` 内，两层各有一条主体弧线。
+原点附近仍有缺口和短线段，最终全域 `1e-12/1e-13` 分量数分别为 3/15。
+这不代表尖端闭合已认证，继续加密也不保证误差单调下降。
 
-| 等值层 | 局部网格虚轴下交点 | 高精度求根 | 位置误差 |
-|---|---:|---:|---:|
-| 1e-12 | -0.0197131321 | -0.0197096627 | 3.47e-6 |
-| 1e-13 | -0.0177059256 | -0.0177026380 | 3.29e-6 |
-| 1e-14 | -0.0160454894 | -0.0160407420 | 4.75e-6 |
+现有判据要求 `100eps(Float64)/rho < 1`，即有效样本必须满足 `rho > 2.220446049250313e-14`。
+**默认不绘制 1e-14，也不在色条中暗示该层已恢复。** 未修改判据或重新接纳被拒绝值。
 
-三层粗细网格交点变化均不超过 1.34e-5，远小于半个局部间距；局部虚轴反射配对最大相对差为 0。
-1e-14 的两个代表点通过 128/192 位完整重建及独立稠密 QR 对照，不能归因于平滑或填孔。
-图中主要低层弧线已连续、自然；但原点尖端仍有 **10 个未解析的跨轮廓单元**，合并范围为
-`[-0.00313479624,0.00313479624] × [-0.000585284281,0.000585284281]`。
-这个范围包括 -14 至 -7 各层，不能把该小区域的闭合形状称为已验证；没有人为补线。
-最初 MATLAB 几何检查发现该处有网格不稳定的孤立短线段；排除该局部未解析区域后，
-三层均保留一条主体弧线。粗细网格分别采用各自的空间屏蔽，在共同已解析的
-`Im(z)<=-0.00526755853` 弧段上，对称折线距离依次为 2.71e-5、3.20e-5、3.53e-5。
-原点尖端保留开口，不能将视觉上的连续主体与整个轮廓已认证闭合混为一谈。
+前期实验报告、误差表、诊断数据、比较脚本及 8 张实验图片已收纳至
+[快照归档](reference/source_snapshot.zip) 的 `float64_experiment/` 下，原内容未修改。
+报告位于 `float64_experiment/data/float64_grid/REPORT.md`。
+这些历史比较图保留十四层参考上下文，其中 1e-14 标明不可用，不属于默认正式输出。
 
-完整运行统计见 summary；独立数值证据和绘图/CSV 检查见 `data/validation/ex5_refinement_validation.log`。
+## 原高精度版本：独立可选参考
+
+原两个 CSV、summary、Julia/MATLAB 四个图片文件已**原样移动**到 `reference/data`、`reference/figures`，文件名和字节内容不变。
+原 `ex5_precision.jl`、连续算法和 VoltMat_Leg 源码留在原处且未修改。
+`reference/source_snapshot.zip` 保存切换前的入口、绘图脚本、README 和核心源码快照；
+其中 `float64_default/` 还保存当前默认版本相对基准提交的源码覆盖文件，便于恢复精确代码。
+原验证日志仍在 `data/validation`，原哈希清单仍为 `data/float64_grid/baseline_sha256.csv`。
+如需重做前期比较，可将归档 `float64_experiment/` 下的内容恢复到本目录；默认运行不需要这些文件。
+
+```powershell
+# 仅根据参考 CSV 重绘，不运行高精度补算
+julia --compiled-modules=existing --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl --reference --plot-only
+matlab -batch "setenv('VOLTOPT_EX5_MODE','reference'); run('examples/ex5_psespectra/ex5_plot.m')"
+
+# 可选：原高精度完整计算/原验证流程，可能耗时较长
+julia --compiled-modules=existing --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl --reference
+julia --compiled-modules=existing --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl --reference --validate
+```
+
+参考模式新结果仅写入 **reference/recomputed/**，永不覆盖冻结文件。
+参考绘图优先读取 `reference/recomputed/data` 的完整重算数据；不存在时读取原冻结参考。
+参考模式保留原来的 10^-1 至 10^-14，与默认计算、选区和绘图隔离。
+
+## 冻结与验证
+
+版本锚点为基准提交 `8c5a8f1244d7ab5beb9cbd911c06327410baccde`，加上 [default_freeze.toml](data/float64_grid/default_freeze.toml) 中源码、README 及数据的 SHA256。
+未提交用户的其他工作区修改；“基准提交 + 精确文件哈希 + 留存源码”标识本次交付。
+默认复用及验证必需的 `main.csv`、`local4.csv`、`local8.csv`、`band16.csv`、`band32.csv` 保持原样；
+正式三个 CSV 逐字节复用其中 `main.csv`、`local8.csv`、`band32.csv`。其余实验文件内容原样归档。
+默认无参数仍从核开始计算，`--reuse-frozen` 是显式复用选项。
+
+本轮没有重跑完整大网格或高精度补算，验证包括：
+
+- 小网格执行同一完整流程，不读取 CSV；参数、类型和掩码检查。
+- 全尺寸带区选点、父子复用、边界和正式数据一致性检查。
+- Julia/MATLAB 实际绘图数组逐值比较，以及等值层、颜色条、画布、布局检查。
+- 原高精度数据/图片及核心源码哈希检查，可选参考重绘检查。
+
+详细记录见 [default_validation.log](data/float64_grid/default_validation.log)。
+默认实现由 Julia 主入口、`ex5_plot.m`、共享原策略的 `ex5_float64_grid.jl` 和验证脚本组成。
+新增 `ex5_validate_float64.jl`、冻结清单、验证日志及正式 `_bands.csv`；正式数据/图片已切换，旧高精度七个文件原样迁移，另增加一个压缩源码快照。
+未改 `src`、`ex5_continuous_pseudospectrum.jl`、`ex5_precision.jl`、共享绘图工具、Project/Manifest、论文 TeX 或其他例子。
+
+恢复旧模式可使用 `--reference`。若需撤销默认切换，可从源码快照恢复两个入口/README，再将 `reference/data`、`reference/figures` 的冻结文件放回原位；操作前另存当前正式 Float64 输出。
+
+目录清理后，`data/float64_grid` 仅保留上述 5 个必要网格、原基线哈希、当前冻结清单和验证日志。
+23 个历史实验文件已移入现有快照包，删除了空的 `figures/float64_grid` 目录，没有新增散落文件。
+清理前的冻结清单、日志和 summary 位于归档 `cleanup_before/`；清理后的文档及入口覆盖文件位于 `cleanup_default/`。
