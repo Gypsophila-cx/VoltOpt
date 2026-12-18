@@ -17,19 +17,13 @@ The project includes:
 - numerical examples for Volterra equations and related spectral experiments;
 - benchmark scripts, including Gutleb--Olver-type comparisons where applicable.
 
-## Patent Notice
-
-Making VoltOpt available in this repository does not, by itself, grant a
-patent license to practice the methods implemented in VoltOpt. For patent
-licensing inquiries, please contact the author listed in
-[`Project.toml`](Project.toml).
-
 ## Project Structure
 
 ```text
 VoltOpt/
 |_ Project.toml                 Julia project environment
 |_ Manifest.toml                pinned package manifest
+|_ LICENSE                      VoltOpt Academic Research License
 |_ README.md                    project overview and usage notes
 |_ src/                         package source code
 |  |_ VoltOpt.jl                main module entry point and exports
@@ -1006,3 +1000,28 @@ including `test/smooth_bench/plot_end2end_smooth_bench.m`,
   already exist in the local `data/` subdirectory.
 - Run `julia --project=. -e "using Pkg; Pkg.test()"` for lightweight package
   smoke tests only. This does not run the benchmark scripts.
+
+## Preprint
+
+Xi Chen and Kuan Xu, [*Fast spectral methods for Volterra integral equations*](https://arxiv.org/abs/2610.20206),
+arXiv:2610.20206 (2026).
+
+## License and Patent Notice
+
+VoltOpt is freely available for non-commercial academic research
+purposes. Users are permitted to use, reproduce, and modify the
+software for such purposes without charge.
+
+Any commercial use of VoltOpt, including its incorporation into
+commercial products or services, requires prior written
+authorization from the rights holders.
+
+All applicable patent rights are reserved. No patent license is
+granted for commercial use.
+
+If you use VoltOpt in your research, please cite the [preprint](#preprint).
+
+For commercial licensing inquiries, please contact the author
+listed in [`Project.toml`](Project.toml).
+
+See the [VoltOpt Academic Research License](LICENSE) for the full terms.

@@ -1,0 +1,41 @@
+VoltOpt Academic Research License
+
+1. Scope
+
+This license applies to the original VoltOpt software and accompanying
+documentation in this repository (the "Software"). Third-party materials
+and dependencies remain subject to their respective licenses.
+
+2. Non-commercial academic research
+
+The rights holders grant you a non-exclusive, royalty-free license to use,
+reproduce, and modify the Software solely for non-commercial academic
+research. This includes reproducing published results and conducting
+numerical experiments. You may publish your research findings.
+
+If you use VoltOpt in your research, please cite the preprint listed in
+README.md. Citation is a request, not a condition of this license.
+
+3. Commercial use
+
+Any commercial use of the Software, in original or modified form, requires
+prior written authorization from the rights holders. Commercial use includes
+incorporating the Software into commercial products or services and using
+it to provide paid services.
+
+4. Reservation of rights
+
+All applicable patent rights are reserved. No patent license is granted
+for commercial use. All rights not expressly granted under this license
+are reserved. Nothing in this license limits rights available under
+applicable law.
+
+5. Disclaimer
+
+To the extent permitted by applicable law, the Software is provided
+"as is", without warranties of any kind, express or implied, including
+warranties of merchantability, fitness for a particular purpose, and
+non-infringement. To the extent permitted by applicable law, the rights
+holders are not liable for damages arising from use of the Software.
+
+For commercial licensing inquiries, contact the author listed in Project.toml.
