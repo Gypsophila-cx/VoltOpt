@@ -43,6 +43,7 @@ VoltOpt/
 |  |_ smooth_bench/             smooth-kernel benchmark scripts and plots
 |  |_ weaksingular_bench/       weakly singular benchmark scripts and plots
 |  |_ compvolt_adaptive/        fixed/adaptive nonlinear compVolt tests, benchmarks, and plots
+|  |_ go_instability/           rounding errors in the Gutleb–Olver recurrence
 |  |_ sparse_spy/               Volterra matrix sparsity/magnitude plot workflow
 |_ others/                      external/reference comparison code
 |  |_ GutlebOlver/              Gutleb--Olver-type comparison implementation
@@ -52,6 +53,11 @@ VoltOpt/
 |  |_ voltopt_export_figure.m   common fixed-canvas PDF/PNG export helper
 |  |_ audit_layout.jl           repository/static layout audit
 ```
+
+The [Gutleb–Olver](others/GutlebOlver/README.md) and
+[fractional collocation](others/FracCollocation/README.md) comparisons have
+separate Julia environments. The [Clenshaw stability study](test/go_instability/README.md)
+examines how rounding errors propagate in the Gutleb–Olver recurrence.
 
 Several example, benchmark, and diagnostic directories contain local `data/`
 and `figures/` subdirectories for generated CSV files, MAT files, PDFs, and
@@ -754,32 +760,20 @@ matlab -batch "run('examples/ex4_oscillatory/ex4_plot.m')"
 
 ### Ex5 Pseudospectra
 
-- Directory: `examples/ex5_psespectra/`
-- Main Julia entry: `examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl`
-- MATLAB plot script: `examples/ex5_psespectra/ex5_plot.m`
-- Data directory: `examples/ex5_psespectra/data/`
-- Figures directory: `examples/ex5_psespectra/figures/`
-- Coefficient matrices use the existing `src/VoltMat/voltmat_leg.jl`
-  construction. Continuous pseudospectra use the Deng--Liu--Xu adaptive
-  QR--Lanczos method, with targeted high-precision rescue near the origin.
-  The historical `schur` entry filename is retained for compatibility.
-- The default domain is `[-0.4,0.4] x [-0.5,0.2]`, with a `320 x 300`
-  main grid and an automatically selected finer local grid.
-- Julia writes the main and local CSV files, numerical status fields, and a
-  summary to `data/`. Julia and MATLAB each export PDF/PNG files to `figures/`
-  using the same domain and their existing canvas sizes.
-
-The optional `--validate` flag runs numerical checks; `--quick` writes
-regenerable trial outputs under `data/quick/` and `figures/quick/`.
-Raw numerical values are kept separate from plotting masks. The lowest
-contours have high-precision reference checks, but closure of the unresolved
-origin cusp is not certified. See the [Ex5 README](examples/ex5_psespectra/README.md)
-for algorithm details, output fields, and numerical reliability limits.
+Example 5 traces the pseudospectra of a Volterra operator in the unweighted
+$L^2$ norm. It uses a banded Legendre representation, adaptive QR and Lanczos
+iteration on a 320 × 300 grid with local refinement near the origin.
 
 ```bash
 julia --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl
 matlab -batch "run('examples/ex5_psespectra/ex5_plot.m')"
 ```
+
+The default calculation uses Float64. Add `--quick` to check the method on
+a small grid without replacing the outputs, or `--reuse-frozen` to reproduce
+the figures from stored samples. The [Example 5 guide](examples/ex5_psespectra/README.md)
+explains the separate high-precision reference mode, the CSV masks and the
+limits of contour resolution near the origin.
 
 ### Ex6 Nonlinear Volterra-Urysohn
 
@@ -913,8 +907,9 @@ julia --project=. test/compvolt_adaptive/run_adaptive_oscillation.jl
 matlab -batch "run('test/compvolt_adaptive/plot_adaptive_oscillation.m')"
 ```
 
-Adaptive CSV data, figures, and the experiment report are stored in the local
-`data/`, `figures/`, and `report/` subdirectories.
+The [adaptive evaluation guide](test/compvolt_adaptive/README.md) explains
+the stopping criteria and how to interpret the oscillation results in
+`data/` and `figures/`.
 
 ### Sparse Volterra Matrix Spy Diagnostics
 

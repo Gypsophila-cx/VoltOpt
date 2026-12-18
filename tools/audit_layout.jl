@@ -7,16 +7,10 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, ".."))
 
 mutable struct AuditState
     failures::Int
-    warnings::Int
 end
 
 function pass(msg::AbstractString)
     println("PASS: ", msg)
-end
-
-function warn!(state::AuditState, msg::AbstractString)
-    state.warnings += 1
-    println("WARN: ", msg)
 end
 
 function fail!(state::AuditState, msg::AbstractString)
@@ -88,21 +82,10 @@ function check_old_paths!(state::AuditState)
     else
         fail!(state, "missing README.md")
     end
-
-    issue_path = repo_path("issue_list.md")
-    if isfile(issue_path)
-        text = read(issue_path, String)
-        for pattern in forbidden
-            occursin(pattern, text) &&
-                warn!(state, "issue_list.md contains historical/staging reference: $(pattern)")
-        end
-    else
-        warn!(state, "issue_list.md is missing")
-    end
 end
 
 function main()
-    state = AuditState(0, 0)
+    state = AuditState(0)
 
     if !(isfile(repo_path("Project.toml")) && isdir(repo_path("src")))
         fail!(state, "script is not running inside the VoltOpt repository")
@@ -136,7 +119,6 @@ function main()
         "test/weaksingular_bench/figures",
         "test/compvolt_adaptive/data",
         "test/compvolt_adaptive/figures",
-        "test/compvolt_adaptive/report",
     ]
 
     key_scripts = [
@@ -156,11 +138,16 @@ function main()
     check_exists!(state, key_dirs, "key directories")
     check_exists!(state, layout_dirs, "data/figures/legacy directories")
     check_exists!(state, key_scripts, "key scripts")
+    check_exists!(state, [
+        "examples/ex5_psespectra/README.md",
+        "others/GutlebOlver/README.md",
+        "test/compvolt_adaptive/README.md",
+        "test/go_instability/README.md",
+    ], "documentation")
     check_root_artifacts!(state, key_dirs)
     check_old_paths!(state)
 
     println("\n[summary]")
-    println("warnings: ", state.warnings)
     println("failures: ", state.failures)
 
     if state.failures == 0

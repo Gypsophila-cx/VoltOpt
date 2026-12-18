@@ -4,12 +4,12 @@ description = "Fixed Float64 algorithms/options; main 320x300; local h/8; low-le
 levels = [-13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1]
 reproduce = "julia --compiled-modules=existing --project=. examples/ex5_psespectra/ex5_volterra_schur_besselj1.jl --reuse-frozen"
 formal_output_note = "Formal exports may be regenerated; PDF metadata and timing can differ. Validation locks sources, frozen experiment and reference files."
-cleanup = "2026-11-06: 23 historical experiment files archived; default calculations and five grid inputs unchanged"
+archive_note = "The source archive contains comparison code, numerical results and figures."
 
 [[files]]
 path = "README.md"
 role = "source"
-sha256 = "5ddb542ad694640b08b33dbb9047792ac7d1ea91b005bee51a501ea322d3f334"
+sha256 = "3b4f169e5894eba511f905d201b68bac67cf5d8d9742c1c1050173abb376c2c8"
 
 [[files]]
 path = "ex5_volterra_schur_besselj1.jl"
@@ -134,7 +134,7 @@ sha256 = "e936c86bccd8bd824082ff6310bdf678be0124d626fd05f61e9d91b22ca5bd7c"
 [[files]]
 path = "data/validation/ex5_refinement_validation.log"
 role = "reference"
-sha256 = "d7804e44d9b33056d1055da944d8113d6c4e0048cb04077b91334a6a722ac10f"
+sha256 = "8df62bf253c25c972cf0b1fd6fded05f5d948f9770f1bf9f9975dfde300e7a7d"
 
 [[files]]
 path = "data/validation/ex5_validation_references.csv"
@@ -144,7 +144,7 @@ sha256 = "8e55183a40d8222ba873473c654f7ea3979709f672e3ef47f8ee984b7e961837"
 [[files]]
 path = "reference/source_snapshot.zip"
 role = "reference"
-sha256 = "353483c62c509cd08a28f383b0e1b106bb41fa6f355cba5ead9812d0c6104971"
+sha256 = "18124918aee58709cbe788557026a8107826205af0057662067058ab9b827619"
 
 [[files]]
 path = "data/ex5_volterra_schur_besselj1_bands.csv"
@@ -262,20 +262,6 @@ role = "frozen_experiment"
 sha256 = "9e48f02c25a2ebeb5562d4da26478c1608047c1a0deb1e4e793a0516b938cac7"
 archive = "reference/source_snapshot.zip"
 entry = "float64_experiment/data/float64_grid/pilot_summary.txt"
-
-[[archived_files]]
-path = "data/float64_grid/PLAN.md"
-role = "frozen_experiment"
-sha256 = "431e2e279dd055128fa4742e90d55f5c3b716edaa424c3ad4c520c88fb574ba4"
-archive = "reference/source_snapshot.zip"
-entry = "float64_experiment/data/float64_grid/PLAN.md"
-
-[[archived_files]]
-path = "data/float64_grid/REPORT.md"
-role = "frozen_experiment"
-sha256 = "2bdfe49a95e8863c035382f90bdbc81eafc2d3673bb3b5133941e792e7e83c0e"
-archive = "reference/source_snapshot.zip"
-entry = "float64_experiment/data/float64_grid/REPORT.md"
 
 [[archived_files]]
 path = "data/float64_grid/verification_samples.csv"

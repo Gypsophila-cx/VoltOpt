@@ -22,7 +22,7 @@ function compVolt(K, cf)
     V_K = KK.(x', y)                     # Kernel values on Chebyshev grid
     V = V_K .* V_f                      # Element-wise multiplication
 
-    w = clenshaw_curtis_analytical_weights(N)  # 计算 Clenshaw-Curtis 权重
+    w = clenshaw_curtis_analytical_weights(N)
     v = V'*w
     Fval = (x.+1)/2 .*v
     cF = vals2cheb(Fval)
@@ -36,47 +36,39 @@ function compVolt_fast(K, cf)
     len_cf = length(cf)
     N = len_cf - 1
     
-    # 提前判断是否需要补零，计算最终的 N
+    # Pad odd degrees for the even-degree quadrature rule.
     N_even = isodd(N) ? N + 1 : N
     
-    # 1. 预分配数组，替代昂贵的 (-1)^n 和 [c; 0.0] 拼接
     c = zeros(eltype(cf), N_even + 1)
     @inbounds for i in 1:len_cf
-        # 奇数索引（1, 3, 5...对应 0, 2, 4次幂）保持原号，偶数索引变号
+        # Even Julia indices correspond to odd Chebyshev degrees.
         c[i] = iseven(i) ? -cf[i] : cf[i]
     end
 
-    # 外部调用（确保这两个函数也经过了优化）
     C = multrestrict(c)
     V_f = cheb2vals_2d_fft(C) 
     
-    # 2. 计算 Chebyshev 点 (使用推导式避免广播带来的额外分配)
     x = [cos(pi * i / N_even) for i in N_even:-1:0]
     
-    # 3. 核心优化：直接在循环中融合 Kernel 计算和乘法，消除中间矩阵 V_K
-    # 注意：在原版 KK.(x', y) 中，列 j 对应 x' (即 x[j])，行 i 对应 y (即 x[i])
+    # Multiply kernel samples by the restricted values without storing the kernel.
+    # Column j fixes the upper limit. Row i selects a quadrature node.
     V = Matrix{eltype(V_f)}(undef, N_even + 1, N_even + 1)
     @inbounds for j in 1:(N_even + 1)
-        xj = x[j] # 原版中作为第一参数
+        xj = x[j]
         for i in 1:(N_even + 1)
-            yi = x[i] # 原版中作为第二参数
+            yi = x[i]
             
-            # 计算 modified kernel (修复了 x 和 y 传入的顺序)
             KK_val = K(xj, (xj + 1) / 2 * yi + (xj - 1) / 2)
             
-            # 直接乘入 V 中
             V[i, j] = KK_val * V_f[i, j]
         end
     end
 
-    # 4. 计算权重
     w = clenshaw_curtis_analytical_weights(N_even)
     
-    # 5. 使用 adjoint (V') 替代 transpose，保证如果涉及复数时与原版严格一致
-    # V' 在 Julia 中同样是惰性包装的 Adjoint 类型，不会分配新内存
+    # Use the adjoint to match compVolt for complex data.
     v = V' * w 
     
-    # 6. 使用 @. 宏来融合所有的 element-wise 操作，只产生一次内存分配
     Fval = @. (x + 1) / 2 * v
 
     cF = vals2cheb(Fval)
@@ -92,12 +84,10 @@ function compVolt_matrix(K, CFs::AbstractMatrix)
     N = L - 1
     N_even = isodd(N) ? N + 1 : N
     
-    # 1. 预计算节点与权重
     x = [cos(pi * i / N_even) for i in N_even:-1:0]
     w = clenshaw_curtis_analytical_weights(N_even)
     
-    # 2. 预计算“融合权重”的 Kernel 矩阵 (W)
-    # 这一步直接将 w[i] 乘入 Kernel 中，省去了后续循环中 M*(N+1)^2 次乘法
+    # Fold the quadrature weights into the conjugated kernel once for all columns.
     T_W = typeof(conj(K(x[1], x[1])) * w[1])
     W = Matrix{T_W}(undef, N_even + 1, N_even + 1)
     @inbounds for j in 1:(N_even + 1)
@@ -109,26 +99,23 @@ function compVolt_matrix(K, CFs::AbstractMatrix)
         end
     end
 
-    # 3. 预分配工作区缓存 (所有列复用这几个向量，实现零额外分配)
+    # Reuse the workspace across columns.
     c_col = zeros(eltype(CFs), N_even + 1)
     v_col = zeros(T_W, N_even + 1)
     Fval  = zeros(T_W, N_even + 1)
     
     # ---------------------------------------------------------
-    # 内部匿名函数：处理单列数据的核心逻辑
     # ---------------------------------------------------------
     function process_column!(m)
         fill!(c_col, zero(eltype(c_col)))
         @inbounds for i in 1:L
-            # 直接标量索引提取矩阵元素，比切片 CFs[:, m] 速度更快且不分配内存
             c_col[i] = iseven(i) ? -CFs[i, m] : CFs[i, m]
         end
         
-        # 外部转换 (假设这两个函数只能处理 1D 输入，生成 2D 输出 V_f)
         C = multrestrict(c_col)
         V_f = cheb2vals_2d_fft(C)
         
-        # 核心积分：v_col = diag(W' * V_f) 的等价展开
+        # Accumulate only the diagonal entries needed for the integral.
         @inbounds for j in 1:(N_even + 1)
             sum_val = zero(T_W)
             for i in 1:(N_even + 1)
@@ -142,14 +129,11 @@ function compVolt_matrix(K, CFs::AbstractMatrix)
     end
     # ---------------------------------------------------------
 
-    # 4. 首列试探与结果矩阵预分配
-    # 因为我们不确定外部函数 vals2cheb 确切的返回类型和长度
-    # 我们先完整跑完第 1 列，获取类型与维度，从而精准分配 Results 矩阵
+    # The first transformed column determines the result type and length.
     cF_first = process_column!(1)
     Results = Matrix{eltype(cF_first)}(undef, length(cF_first), M)
     Results[:, 1] .= cF_first
     
-    # 5. 高效循环处理剩余的列
     for m in 2:M
         Results[:, m] .= process_column!(m)
     end
@@ -164,14 +148,12 @@ function compVolt_matrix_ultra(K, CFs::AbstractMatrix)
     N = L - 1
     N_even = isodd(N) ? N + 1 : N
     
-    # 1. 预计算节点、权重及缩放因子
     x = [cos(pi * i / N_even) for i in N_even:-1:0]
     w = clenshaw_curtis_analytical_weights(N_even)
     
-    # 【优化1】预计算 x 的仿射变换缩放因子，消除两处热循环中的冗余加法与除法
+    # Reuse the affine scale in the kernel and the final quadrature sum.
     x_scale = [(xj + 1) / 2 for xj in x] 
     
-    # 2. 预计算“融合权重”的 Kernel 矩阵 (W)
     T_W = typeof(conj(K(x[1], x[1])) * w[1])
     W = Matrix{T_W}(undef, N_even + 1, N_even + 1)
     @inbounds for j in 1:(N_even + 1)
@@ -179,17 +161,15 @@ function compVolt_matrix_ultra(K, CFs::AbstractMatrix)
         scale_j = x_scale[j]
         for i in 1:(N_even + 1)
             yi = x[i]
-            # 这里的数学等价于 (xj + 1)/2 * yi + (xj - 1)/2
             KK_val = K(xj, scale_j * yi + (xj - 1) / 2) 
             W[i, j] = conj(KK_val) * w[i]
         end
     end
 
     # ---------------------------------------------------------
-    # 【优化2】重构单列处理逻辑，解耦缓存以支持并发，并引入 SIMD
+    # Each thread uses its own column workspace.
     # ---------------------------------------------------------
     function process_column(m)
-        # 为每个任务分配局部内存。只要内部的黑盒谱方法也在分配，这里的开销就微乎其微
         c_col = zeros(eltype(CFs), N_even + 1)
         @inbounds for i in 1:L
             c_col[i] = iseven(i) ? -CFs[i, m] : CFs[i, m]
@@ -201,11 +181,9 @@ function compVolt_matrix_ultra(K, CFs::AbstractMatrix)
         Fval = zeros(T_W, N_even + 1)
         @inbounds for j in 1:(N_even + 1)
             sum_val = zero(T_W)
-            # 【优化3】强制启用 SIMD (单指令多数据流) 向量化内积操作
             @simd for i in 1:(N_even + 1)
                 sum_val += W[i, j] * conj(V_f[i, j])
             end
-            # 直接使用预计算的 x_scale
             Fval[j] = x_scale[j] * sum_val
         end
         
@@ -213,13 +191,11 @@ function compVolt_matrix_ultra(K, CFs::AbstractMatrix)
     end
     # ---------------------------------------------------------
 
-    # 3. 首列试探与结果矩阵精准分配
     cF_first = process_column(1)
     Results = Matrix{eltype(cF_first)}(undef, length(cF_first), M)
     Results[:, 1] .= cF_first
     
-    # 【优化4】多线程无锁并行处理剩余列
-    # 注意：启动 Julia 时需设置线程数，例如 `julia -t auto` 或在 VSCode 设置中调整
+    # Start Julia with -t auto to evaluate the remaining columns in parallel.
     Threads.@threads :static for m in 2:M
         Results[:, m] .= process_column(m)
     end
@@ -228,30 +204,27 @@ function compVolt_matrix_ultra(K, CFs::AbstractMatrix)
 end
 
 function clenshaw_curtis_fft_weights(N::Int)
-    @assert iseven(N) "为保证算法对称性简介，此函数要求 N 为偶数"
+    @assert iseven(N) "The FFT quadrature rule requires an even N."
     
-    # 1. 构造频域系数向量 A
     A = zeros(Float64, N)
     
-    # 填充 1 到 N/2-1 的系数，并利用实偶对称性镜像填充到后半段
+    # Mirror the positive frequencies to obtain a real, even sequence.
     for j in 1:(div(N, 2) - 1)
         A[j + 1] = 1.0 / (4 * j^2 - 1)
         A[N - j + 1] = A[j + 1] 
     end
-    # 填充中心对称点 N/2 的系数
+    # The Nyquist frequency occurs only once.
     A[div(N, 2) + 1] = 1.0 / (N^2 - 1)
     
-    # 2. 核心魔法：通过 IFFT 进行极速并行求和
-    # Julia 的 ifft 默认带有 1/N 的缩放因子，为了得到纯粹的求和结果，我们需要乘回 N
+    # Undo the 1/N normalization of the inverse FFT.
     S = N .* real(ifft(A))
     
-    # 3. 组装最终的权重 w
     w = zeros(Float64, N + 1)
     for k in 0:(N - 1)
         c_k = (k == 0) ? 1.0 : 2.0
         w[k + 1] = (c_k / N) * (1.0 - S[k + 1])
     end
-    w[N + 1] = w[1] # 根据对称性，右端点权重恒等于左端点
+    w[N + 1] = w[1] # Equal endpoint weights by symmetry.
     
     return w
 end

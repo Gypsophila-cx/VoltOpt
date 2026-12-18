@@ -1,34 +1,21 @@
-# GutlebOlver
+# Gutleb–Olver comparison methods
 
-Standalone Julia 1.11 sparse/strict-band Gutleb--Olver module for reusable Volterra and VIDE workflows.
+This Julia package provides the sparse comparison solvers used by VoltOpt
+for second-kind Volterra integral equations and first-order Volterra
+integro-differential equations. It has its own project environment.
 
-## Structure
+## Run the examples
 
-```text
-src/GutlebOlver.jl
-src/rhs_projection.jl
-src/triangular_kernel_projection.jl
-src/clenshaw.jl
-src/operators.jl
-src/volterra_strictband.jl
-src/equation_assembly.jl
-src/diagnostics.jl
-src/workflows.jl
-examples/solve_simple_secondkind_sparse.jl
-examples/solve_section522_k100_sparse.jl
-test/runtests.jl
-test/test_rhs_projection.jl
-test/test_triangular_kernel_projection.jl
-test/test_operators.jl
-test/test_simple_secondkind_sparse.jl
-test/test_section522_k100_sparse.jl
-test/test_dense_path_scan.jl
-test/golden_section522_k100.toml
+From the VoltOpt root, run
+
+```bash
+julia --project=others/GutlebOlver -e "using Pkg; Pkg.instantiate(); Pkg.test()"
+julia --project=others/GutlebOlver others/GutlebOlver/examples/solve_simple_secondkind_sparse.jl
+julia --project=others/GutlebOlver others/GutlebOlver/examples/solve_section522_k100_sparse.jl
 ```
 
-`src/GutlebOlver.jl` is only the package entry point: it loads dependencies, includes submodules, and exports stable public API.
-
-## Public API
+For interactive use, start `julia --project=others/GutlebOlver` from the
+same directory. The projection and assembly steps are available separately.
 
 ```julia
 using GutlebOlver
@@ -42,81 +29,42 @@ simple = solve_simple_secondkind_sparse(N=32)
 result = solve_section522_k100_sparse(N=128, kerneldepth=12)
 ```
 
-Stable exports include RHS projection, triangular kernel projection, strict-band Volterra construction, basic operators, derivative/evaluation-row builders, system assembly, diagnostics, workflows, and constants:
+## Constructing an operator
 
-```text
-build_go_rhs_coefficients, validate_rhs_projection
-precompute_triangular_kernel_plan, sample_triangular_kernel_values
-project_triangular_kernel_coeffs_from_values, triangular_kernel_coeffs_from_plan
-triVolterraFullKernelOpP01_strictband_from_coeffs
-build_secondkind_volterra_strictband, build_secondkind_system_strictband
-build_VIDE_LHS_sec522_strictband
-triQgen, triEygenP01, triQEygenP01, WLoweringP01P00, reflectPabtoPba
-apply_reflect_lowering_strictband
-apply_conversion_00_to_01_strictband, apply_conversion_00_to_12_strictband
-build_derivative_P01_to_P12, build_initial_evaluation_row
-assemble_semibanded_system, assemble_section522_semibanded_system
-build_simple_secondkind_system, solve_simple_secondkind_sparse
-build_section522_operator, build_section522_rhs, solve_section522_k100_sparse
-safe_nnz, safe_bandwidth, safe_density, assert_no_dense_matrix
-operator_summary, result_summary, write_results_csv, append_result_csv
-SECTION522_K, SECTION522_ACCEPTANCE_N, SECTION522_ACCEPTANCE_KERNELDEPTH
-```
+1. Project the right-hand side onto a shifted Jacobi basis with
+   `build_go_rhs_coefficients`. The result contains `N` coefficients and
+   diagnostics including the tail norm and validation error.
+2. Build a triangular kernel plan once per depth and orientation. With
+   `flip=true`, the plan samples `K(1-X,Y)`. Reuse the plan for different
+   kernels on the same grid.
+3. Apply the operator-valued Clenshaw recurrence to the triangular
+   coefficients to construct the banded operator `Vraw`. Weighted lowering
+   and reflection return the result to the physical interval. The final
+   Jacobi conversion depends on the equation.
 
-## Workflow
+| Equation | Target Jacobi parameters | System |
+|---|---|---|
+| $u + Vu = f$ | $(0,1)$ | $I+V$ |
+| $u = g + Vu$ | $(0,1)$ | $I-V$ |
+| $u' - Vu = g$ with prescribed $u(0)$ | $(1,2)$ | Evaluation row for $u(0)$ followed by rows of $D-V$ |
 
-```text
-RHS:
-f(x) -> shifted Jacobi projection -> rhs_coeff
+The differential system has a banded body and a dense initial-value row.
+The assembled system uses `SparseMatrixCSC`. Its upper bandwidth can reach
+`N-1` even when the body has narrow bands. Use `safe_nnz`, `safe_bandwidth`
+and `safe_density` to inspect storage without forming a dense matrix.
 
-Kernel:
-K(x,y) -> triangular sampling -> triangle coefficients -> Vraw
+See the [module exports](src/GutlebOlver.jl) for the public interface and
+the [stability study](../../test/go_instability/README.md) for the effect
+of kernel depth on rounding errors.
 
-Volterra:
-Vraw -> WLowering -> reflection -> conversion -> Vphys
+## Regression example
 
-Second-kind:
-A = I + Vphys
+The [Section 5.2.2 reference values](test/golden_section522_k100.toml)
+use `k=100`, `N=128` and `kerneldepth=12`. The stored maximum absolute error
+is about `9.40e-8`, and the relative residual in the body is about `1.12e-7`.
 
-VIDE:
-A = [u(0) row; D - converted Vphys body rows]
-
-Solve:
-A \ rhs -> coefficients -> physical evaluation -> error/residual
-```
-
-## Dense Path Policy
-
-Formal sparse workflows do not use dense operator materialization. Diagnostics scan banded storage or `SparseMatrixCSC` internals. The test suite includes a dense-path scan over `src`, `examples`, and `test` for direct `Matrix(`, `Array(`, or `collect(` calls.
-
-## Run
-
-From this directory:
-
-```powershell
-julia --project=. -e "using Pkg; Pkg.test()"
-julia --project=. examples/solve_simple_secondkind_sparse.jl
-julia --project=. examples/solve_section522_k100_sparse.jl
-```
-
-From the VoltOpt root:
-
-```powershell
-D:\Julia\Julia-1.11.1\bin\julia.exe --project=others/GutlebOlver -e "using Pkg; Pkg.test()"
-```
-
-## Golden Result
-
-`test/golden_section522_k100.toml` is the protected Section 5.2.2 regression target:
-
-```text
-N = 128
-kerneldepth = 12
-k = 100
-max_abs_error = 9.404194067919036e-8
-body_residual_relative = 1.1167327725282074e-7
-final_system_nnz = 3388
-final_system_bandwidth = (13, 127)
-```
-
-`kerneldepth = 12` remains the conservative standalone golden setting. The current varying-depth benchmark shows `kerneldepth = 10` is the smallest passing value in that sweep, while `4`, `6`, and `8` complete with `status = check`.
+| Operator | Nonzeros | Lower and upper bandwidth |
+|---|---:|---:|
+| Raw Volterra operator | 2,812 | (11, 11) |
+| Differential system body | 3,273 | (12, 14) |
+| Complete system | 3,388 | (13, 127) |

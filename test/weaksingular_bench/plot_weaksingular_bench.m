@@ -71,15 +71,15 @@ refN_power   = 2;
 refN_tailNum = 6;
 refN_scale   = 0.75;
 
-% O(N^2) 字符串单独调节参数
+% Label settings for the O(N^2) guide.
 textN_string   = '$\mathcal{O}(N^2)$';
 textN_fontSize = 12;
 
-% 自动位置调节参数
+% Automatic placement offsets.
 textN_xShift = 1.5;
 textN_yShift = 0.1;
 
-% 手动位置。留空则自动放置。
+% Leave the manual position empty for automatic placement.
 textN_pos = [];
 % textN_pos = [5000, 4.0];
 
@@ -88,15 +88,15 @@ refn_power   = 1;
 refn_tailNum = 4;
 refn_scale   = 0.85;
 
-% O(n) 字符串单独调节参数
+% Label settings for the O(n) guide.
 textn_string   = '$\mathcal{O}(n)$';
 textn_fontSize = 12;
 
-% 自动位置调节参数
+% Automatic placement offsets.
 textn_xShift = 1.0;
 textn_yShift = 0.6;
 
-% 手动位置。留空则自动放置。
+% Leave the manual position empty for automatic placement.
 textn_pos = [];
 % textn_pos = [250, 0.5];
 

@@ -1,4 +1,10 @@
-# Gutleb-Olver Operator-Valued Clenshaw Instability
+# Rounding errors in the Gutleb–Olver operator-valued Clenshaw recurrence
+
+For the oscillatory test kernel, a small backward error in the Clenshaw
+solve can produce a much larger error in the output operator. This study
+separates errors in the recurrence matrix, the solve and the output map.
+The [reproduction instructions](#13-reproducing-the-results) cover both
+the full experiment and plotting from saved results.
 
 ## 1. Problem and notation
 
@@ -271,7 +277,7 @@ With `Nout=72` and `M=Nout+d+8`:
 Data: `data/go_depth_validation.csv`.  Figure:
 `figures/go_operator_error_vs_depth.pdf`.
 
-## 11. Deterministic conclusion
+## 11. Interpretation
 
 1. `T_{d,M}` entries and local blocks are stably constructed in Float64 over
    the tested range.  Global explicit errors are below `0.43 eps(Float64)`,
@@ -296,7 +302,6 @@ Data: `data/go_depth_validation.csv`.  Figure:
 ## 12. Scope
 
 - Only 128-bit `BigFloat` references are used.
-- No higher-than-128-bit experiment is used or retained.
 - Full-pipeline high-precision kernel projection is unavailable in the current
   code path, so kernel-coefficient projection error is not independently
   decomposed here.
@@ -304,70 +309,24 @@ Data: `data/go_depth_validation.csv`.  Figure:
 - Conclusions are limited to the tested depths, padding rule, kernel, and
   output size.
 
-## 13. Reproduction
+## 13. Reproducing the results
 
-Run all Julia validations:
+Run these commands from the repository root. The first installs the
+[Gutleb–Olver comparison package](../../others/GutlebOlver/README.md)
+dependencies. The second runs each diagnostic in a separate Julia process
+and regenerates the figures.
 
 ```bash
+julia --project=others/GutlebOlver -e "using Pkg; Pkg.instantiate()"
 julia --project=others/GutlebOlver test/go_instability/run_all_final_validations.jl
 ```
 
-The intended MATLAB command is:
+The driver tries MATLAB first. Its Julia fallback expects `Plots` in the
+`@v1.11` environment. To redraw the plots directly from the [saved tables](data/)
+using the VoltOpt environment, run
 
 ```bash
-matlab -batch "run('test/go_instability/plot_go_instability.m')"
+julia --project=. test/go_instability/plot_go_instability.jl
 ```
 
-In this run, MATLAB failed during startup with a settings-plugin error, so the
-checked-in figures were generated from the same CSV files with the retained
-Julia `Plots.jl` fallback:
-
-```bash
-julia --project=@v1.11 test/go_instability/plot_go_instability.jl
-```
-
-## 14. Final file inventory
-
-```text
-test/go_instability/
-  go_instability_core.jl
-  run_padding_validation.jl
-  run_construction_validation.jl
-  run_nonnormality_validation.jl
-  run_output_error_validation.jl
-  run_layerwise_diagnostics.jl
-  run_all_final_validations.jl
-  plot_go_instability.m
-  plot_go_instability.jl
-  go_instability_report.md
-  data/
-    go_construction_validation.csv
-    go_depth_validation.csv
-    go_nonnormality_diagnostics.csv
-    go_output_error_validation.csv
-    go_padding_validation.csv
-    go_layerwise_diagnostics.csv
-  figures/
-    go_condition_vs_depth.pdf
-    go_condition_vs_depth.png
-    go_error_contribution_breakdown.pdf
-    go_error_contribution_breakdown.png
-    go_operator_error_vs_depth.pdf
-    go_operator_error_vs_depth.png
-    go_output_gain_vs_depth.pdf
-    go_output_gain_vs_depth.png
-    go_P_construction_error_vs_depth.pdf
-    go_P_construction_error_vs_depth.png
-    go_padding_convergence.pdf
-    go_padding_convergence.png
-    go_sigma_min_vs_depth.pdf
-    go_sigma_min_vs_depth.png
-    go_T_construction_error_vs_depth.pdf
-    go_T_construction_error_vs_depth.png
-    go_layer_residual_contribution.pdf
-    go_layer_residual_contribution.png
-    go_layer_output_gain.pdf
-    go_layer_output_gain.png
-    go_layer_cumulative_error.pdf
-    go_layer_cumulative_error.png
-```
+Both plotting scripts write to [figures/](figures/).
