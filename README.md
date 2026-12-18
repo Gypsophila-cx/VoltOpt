@@ -17,6 +17,13 @@ The project includes:
 - numerical examples for Volterra equations and related spectral experiments;
 - benchmark scripts, including Gutleb--Olver-type comparisons where applicable.
 
+## Patent Notice
+
+Making VoltOpt available in this repository does not, by itself, grant a
+patent license to practice the methods implemented in VoltOpt. For patent
+licensing inquiries, please contact the author listed in
+[`Project.toml`](Project.toml).
+
 ## Project Structure
 
 ```text
