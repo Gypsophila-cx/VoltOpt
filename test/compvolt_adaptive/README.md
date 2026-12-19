@@ -16,6 +16,18 @@ result = compVolt_nonlinear_fast(K, cu; M0=16, tol=1e-10, Mmax=1024,
 @show result.converged result.M result.eta result.theta
 ```
 
+## Methods compared
+
+The [benchmark](bench_nonlinear_volterra_clenshaw_vs_compvolt.jl) compares
+two ways to evaluate the input polynomial on the transformed integration
+grid. The direct method uses Clenshaw’s recurrence [1] at each point.
+VoltOpt instead forms restriction coefficients and evaluates them with
+cosine transforms, as described in the [VoltOpt preprint](../../README.md#preprint).
+
+Both methods use Clenshaw–Curtis quadrature [2] for integration and the
+same refinement tests below. The oscillation experiment compares the
+adaptive VoltOpt result with a finer fixed-grid evaluation.
+
 ## Choosing a grid
 
 A grid of degree `M` has `M+1` Chebyshev–Lobatto points per axis.
@@ -66,3 +78,9 @@ calculation and excludes the input interpolation error.
 The timing columns report the minimum, lower quartile and median of the
 adaptive evaluation after warmup. Input preparation and reference
 calculations are excluded.
+
+## References
+
+1. C. W. Clenshaw, [A note on the summation of Chebyshev series](https://doi.org/10.1090/S0025-5718-1955-0071856-0), *Mathematical Tables and Other Aids to Computation* **9** (1955), 118–120.
+
+2. C. W. Clenshaw and A. R. Curtis, [A method for numerical integration on an automatic computer](https://doi.org/10.1007/BF01386223), *Numerische Mathematik* **2** (1960), 197–205.

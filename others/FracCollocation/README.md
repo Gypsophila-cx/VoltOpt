@@ -1,7 +1,8 @@
 # FracCollocation
 
-Independent Julia implementation of the Hou-Lin-Azaiez-Xu fractional Jacobi
-collocation idea for weakly singular second-kind Volterra integral equations:
+This package independently implements the Müntz-collocation method of
+Hou, Lin, Azaiez and Xu [1] for weakly singular Volterra integral
+equations of the second kind.
 
 ```math
 u(x) = g(x) + \int_0^x (x-s)^{-\mu} K(x,s) u(s)\,ds,
@@ -37,7 +38,8 @@ The fractional polynomial space is
 \operatorname{span}\{1, x^\lambda, x^{2\lambda}, \ldots, x^{(N-1)\lambda}\}.
 ```
 
-This differs from papers that use degree `N` and therefore `N+1` nodes.
+To compare with [1], use `N` here for degree `N-1` in the paper.
+For example, a degree-39 interpolant uses 40 nodes.
 
 ## Nodes
 
@@ -55,7 +57,8 @@ h_j^{alpha,beta,\lambda}(x) = \ell_j(x^\lambda),
 ```
 
 where `ell_j` is the ordinary Lagrange cardinal basis on the `z` nodes.
-The code uses barycentric Lagrange evaluation, not a Vandermonde matrix.
+The implementation evaluates these cardinal functions in barycentric form
+[2] at the transformed coordinates.
 
 ## Integral discretization
 
@@ -186,6 +189,17 @@ and writes `examples/data/convergence.csv`.
 
 `diagnose_basic.jl` writes `examples/data/diagnose_basic.csv` with residual,
 condition number, matrix size, and solution-size diagnostics for the basic
-`K(x,s)=exp(x-s)`, `g(x)=1` case. `example_paper41_like.jl` writes
-`examples/data/paper41_like.csv` using an `Nref=100` numerical reference for
-the paper Example 4.1 style parameter choices.
+`K(x,s)=exp(x-s)`, `g(x)=1` case.
+
+`example_paper41_like.jl` uses the kernel, forcing and a subset of the
+parameter choices
+from [Example 4.1 of the preprint](https://arxiv.org/pdf/1904.09594#page=20)
+by Hou et al. [1]. It writes `examples/data/paper41_like.csv` using a numerical
+reference with `Nref=100` nodes. VoltOpt’s [Example 7](../../examples/ex7_weaksingular/ex7_FracCollocation.jl)
+applies the same method to a different test equation.
+
+## References
+
+1. D. Hou, Y. Lin, M. Azaiez and C. Xu, [A Müntz-collocation spectral method for weakly singular Volterra integral equations](https://doi.org/10.1007/s10915-019-01078-y), *Journal of Scientific Computing* **81** (2019), 2162–2187.
+
+2. J.-P. Berrut and L. N. Trefethen, [Barycentric Lagrange interpolation](https://doi.org/10.1137/S0036144502417715), *SIAM Review* **46** (2004), 501–517.

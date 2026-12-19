@@ -6,6 +6,14 @@ separates errors in the recurrence matrix, the solve and the output map.
 The [reproduction instructions](#13-reproducing-the-results) cover both
 the full experiment and plotting from saved results.
 
+## Method and scope
+
+The [comparison solver](../../others/GutlebOlver/README.md) constructs
+Volterra operators using the triangle method of Gutleb and Olver [1].
+Its operator-valued recurrence builds on the bivariate Clenshaw algorithm
+of Olver, Townsend and Vasil [2]. The error decomposition and numerical
+results below are VoltOpt experiments on this implementation.
+
 ## 1. Problem and notation
 
 The finite system is
@@ -330,3 +338,9 @@ julia --project=. test/go_instability/plot_go_instability.jl
 ```
 
 Both plotting scripts write to [figures/](figures/).
+
+## References
+
+1. T. S. Gutleb and S. Olver, [A sparse spectral method for Volterra integral equations using orthogonal polynomials on the triangle](https://doi.org/10.1137/19M1267441), *SIAM Journal on Numerical Analysis* **58** (2020), 1993–2018.
+
+2. S. Olver, A. Townsend and G. Vasil, [A sparse spectral method on triangles](https://doi.org/10.1137/19M1245888), *SIAM Journal on Scientific Computing* **41** (2019), A3728–A3756.

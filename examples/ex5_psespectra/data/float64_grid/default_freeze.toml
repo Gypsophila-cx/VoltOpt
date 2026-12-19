@@ -9,7 +9,7 @@ archive_note = "The source archive contains comparison code, numerical results a
 [[files]]
 path = "README.md"
 role = "source"
-sha256 = "3b4f169e5894eba511f905d201b68bac67cf5d8d9742c1c1050173abb376c2c8"
+sha256 = "a8227dfa87f35afc9a2f0f8c21e8a339e795b4dda4576e8246450840b327be9e"
 
 [[files]]
 path = "ex5_volterra_schur_besselj1.jl"

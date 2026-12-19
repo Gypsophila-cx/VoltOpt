@@ -9,9 +9,16 @@ unweighted $L^2([-1,1])$ for the Volterra operator
 ```
 
 A contour at level $\varepsilon$ traces points where $\rho(z)=\varepsilon$.
-The solver constructs a banded Legendre representation, rescales it to an
-orthonormal basis and uses adaptive QR solves inside the
-[Deng, Liu and Xu Lanczos iteration](https://doi.org/10.1137/24M1720135).
+VoltOpt constructs the [banded Legendre matrix](../../README.md#legendre-specialization)
+and rescales it to an orthonormal basis. The pseudospectrum calculation
+follows Deng, Liu and Xu [1]. It uses adaptive QR solves to apply the
+resolvent and its adjoint within a Lanczos iteration.
+
+The [Julia implementation](ex5_continuous_pseudospectrum.jl) follows
+Algorithms 2.1 and 3.1 of [1]. The authors’ [PseSp code](https://github.com/kuandeng/PseSp)
+served as a reference for the QR and Lanczos routines. The local grid
+refinement and plotting masks described below are specific to this example.
+
 The filename retains `schur` for compatibility. The default computation uses
 `Float64` and `ComplexF64` throughout.
 
@@ -86,3 +93,7 @@ Reference runs write to `reference/recomputed/`, preserving the supplied
 Use `--reference --validate` for the reference solver checks.
 The [source archive](reference/source_snapshot.zip) contains the comparison
 scripts, intermediate measurements and figures for the refinement study.
+
+## References
+
+1. K. Deng, X. Liu and K. Xu, [A continuous approach to computing the pseudospectra of linear operators](https://doi.org/10.1137/24M1720135), *SIAM Journal on Scientific Computing* **48** (2026), A3293–A3319.
